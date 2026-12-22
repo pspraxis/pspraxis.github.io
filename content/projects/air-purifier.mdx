@@ -1,0 +1,30 @@
+---
+title: "Air Purifier & Cooler: Washing Air Through a Water Curtain"
+category: "Hardware · DRP prototype"
+status: "Prototype built · demonstrated live"
+date: "2026-04-02"
+summary: "A smart air purification and cooling machine. A fan running in reverse sucks room air through a fast-falling curtain of water that traps the dust and cools the air, and clean, cool air comes out of the outlet. The water runs in a loop, and an Arduino drains and refills it on its own when it gets too hot or too dirty."
+problem: "Room air that is both hot and dusty usually needs two machines: a filter for the dust and a cooler for the heat. Paper filters clog and must be replaced, and the water in an evaporative cooler slowly turns warm and dirty."
+approach: "One chamber does both. Suction pulls the air through a water film, which washes out particles and takes away heat at the same time. The same water is pumped round in a loop until a temperature sensor says it is spent; then the drain opens, the hot, dirty water leaves and cold water refills it."
+achievements: ["Working prototype built and run live: hot, dusty air blown at the inlet came out cool and cleaner at the outlet", "Automatic water change: the Arduino opens the drain when the loop water gets too hot, then refills with cold water", "Rubber-sheet casing absorbs the motor's vibration and noise", "Concept and prototype well received by the professor in the DRP review"]
+specs: ["Reverse-fan suction", "Water-curtain wash + cooling", "Closed water loop + auto drain", "Arduino + temperature sensor", "Rubber-damped casing"]
+tags: ["Hardware", "Arduino", "Sensors", "Fluid design", "Prototyping"]
+group: "PCB & Edge"
+tier: "flagship"
+order: 6
+gallery:
+  - src: "/projects/air/prototype-front.jpg"
+    caption: "The prototype: fan behind the grille, water chamber inside"
+  - src: "/projects/air/prototype-side.jpg"
+    caption: "Arduino control board on the rubber-sheet casing"
+---
+
+**What it is.** A hardware-first build with a small but essential bit of code. The machine pulls air in rather than pushing it: a fan turning in reverse at high speed lowers the pressure inside the chamber, so room air flows in through the inlet on its own. The suction rate follows the room: hotter or dustier air, more suction.
+
+**The water curtain.** Just inside the inlet, a pump drives water up to a shower at the top, which sprays it down at high speed and pressure as a thin film across the whole air path. Air has to pass through it. Dust and particles hit the water and are carried down with it, and hot air gives up its heat to the colder water. What reaches the fan is cleaner and cooler, and it leaves through the outlet in front of the fan.
+
+**The water loop.** The same water runs round and round: sump, pump, shower, curtain, back to the sump. Each pass it collects a little more dust and a little more heat. A temperature sensor watches it, and when the water is spent the evacuation chamber opens automatically, the hot, dirty water drains away and fresh cold water refills the loop.
+
+**Built to be lived with.** The whole body is wrapped in rubber sheets that absorb the motor's vibration and sound.
+
+**The demo.** In the live demo, hot, dusty air was blown at the front of the machine, and cool, purified air came out of the outlet. This was a DRP (design and research project); the concept and the prototype were well received by the professor.

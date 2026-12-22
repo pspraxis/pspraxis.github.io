@@ -1,0 +1,15 @@
+---
+title: "SC-CORDIC: Radar Vital-Sign Sensing"
+category: "Radar DSP · CANVAS Lab"
+group: "DSP"
+tier: "flagship"
+order: 12
+status: "Ongoing · work in progress"
+summary: "Work in progress: a radar chip block that reads breathing and heartbeat without touching the body. One shift-and-add CORDIC engine both extracts the phase and keeps track of the drifting I/Q centre, with no multipliers, no dividers and no segmentation."
+problem: "A 60 GHz radar sees chest motion as the angle of a point on a circle in the I/Q plane. The circle's centre drifts with clutter and body movement, and today's methods either cannot follow it, are noise-limited, give only normalized output, or need multipliers and matrix updates. No FPGA or ASIC demodulator that handles a drifting centre has been reported."
+approach: "SC-CORDIC tracks the centre using only the CORDIC's own radius and angle outputs: one vectoring and one rotation per sample, shifts and adds only. It will be checked against five published baselines in a bit-accurate model, then built on a ZCU104 FPGA and as a 45 nm (GPDK045) ASIC. Results, theory, algorithm and architecture will be published here when the work is done."
+specs: ["One CORDIC · shifts and adds only", "60 GHz FMCW · 100 Hz slow time", "No multipliers, no dividers (target)", "ZCU104 FPGA + GPDK045"]
+achievements: ["Early simulation: 4–23× lower error than the 2024 TMTT chord method", "Target: within 2× of the ideal known-centre bound", "Target: first FPGA and ASIC demodulator robust to a drifting centre"]
+---
+
+**Status.** This mission is in progress. The page shows the idea and why it matters, with concept animations. The early numbers come from a floating-point simulation on synthetic data. The theory, the algorithm, the architecture and the final results will be added once the work is complete.

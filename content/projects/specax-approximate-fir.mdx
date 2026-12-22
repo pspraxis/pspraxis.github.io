@@ -1,0 +1,15 @@
+---
+title: "SpecAx: Approximate FIR for ECG"
+category: "Approximate DSP · CANVAS Lab"
+group: "DSP"
+tier: "flagship"
+order: 13
+status: "Ongoing · work in progress"
+summary: "Work in progress: approximate FIR filters for a wearable ECG front end that save multiplier hardware and still provably meet their frequency mask. Each approximate multiplier's error is split into a gain, a bias and a noise part; the first two are cancelled for free, and the rest is spent tap by tap against the spectrum."
+problem: "Approximate FIR papers choose and report their approximations with time-domain error scores, and almost none check whether the finished filter still meets its frequency mask. Two multipliers with the same error score can leave very different stopband attenuation, and for an ECG filter the first place to fail is the 50 Hz mains edge."
+approach: "SpecAx predicts the hardware's effective frequency response, noise floor and SNR without simulation, cancels the gain part of the error with coefficient pre-distortion and the bias part with a constant, then allocates the remaining spectral budget tap by tap. A folded linear-phase structure keeps the phase exactly linear. It will be built as a time-shared MAC and synthesised with Genus on GPDK045, then judged on MIT-BIH ECG. Results, theory, algorithm and architecture will be published here when the work is done."
+specs: ["81-tap linear-phase low-pass", "40 dB mask at the 50 Hz mains edge", "MIT-BIH ECG · 360 Hz", "GPDK045 (Genus)"]
+achievements: ["Early simulation: 46% → 59% of partial-product bits removed at the same 40 dB mask (Python pilot)", "Target: passband, stopband and SNR met on the synthesised netlist", "Target: exactly linear phase under any approximation"]
+---
+
+**Status.** This mission is in progress. The page shows the idea and why it matters, with concept animations. The early numbers come from a short Python pilot with a cost proxy, not from synthesis. The theory, the algorithm, the architecture and the final results will be added once the work is complete.

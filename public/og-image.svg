@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#070605"/>
+  <defs>
+    <radialGradient id="nebula1" cx="0.2" cy="0.25" r="0.55">
+      <stop offset="0%" stop-color="#B04A2B" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#070605" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebula2" cx="0.82" cy="0.75" r="0.5">
+      <stop offset="0%" stop-color="#E3B062" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070605" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="infStroke" x1="440" y1="180" x2="760" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B04A2B"/>
+      <stop offset="50%" stop-color="#E3B062"/>
+      <stop offset="100%" stop-color="#B04A2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#nebula1)"/>
+  <rect width="1200" height="630" fill="url(#nebula2)"/>
+  <circle cx="140" cy="110" r="1.5" fill="#fff" opacity="0.7"/>
+  <circle cx="310" cy="70" r="2" fill="#E3B062" opacity="0.8"/>
+  <circle cx="960" cy="140" r="1.5" fill="#fff" opacity="0.6"/>
+  <circle cx="1080" cy="240" r="2.2" fill="#B04A2B" opacity="0.8"/>
+  <circle cx="220" cy="510" r="1.8" fill="#fff" opacity="0.6"/>
+  <circle cx="880" cy="520" r="1.6" fill="#E3B062" opacity="0.7"/>
+  <path
+    d="M600 245C575 200 520 182 492 212C464 242 480 296 525 296C562 296 585 265 600 245C615 225 638 194 675 194C720 194 736 248 708 278C680 308 625 290 600 245Z"
+    stroke="url(#infStroke)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text x="600" y="385" text-anchor="middle" fill="#EDE4D3" font-family="system-ui, -apple-system, sans-serif" font-size="60" font-weight="700" letter-spacing="-1">
+    Piyush Singh
+  </text>
+  <text x="600" y="438" text-anchor="middle" fill="#B3A893" font-family="system-ui, -apple-system, sans-serif" font-size="26">
+    Engineering at the edge of space and time
+  </text>
+  <text x="600" y="492" text-anchor="middle" fill="#E3B062" font-family="monospace" font-size="18" letter-spacing="3">
+    ECE RESEARCHER · IIITDM KURNOOL · ∞
+  </text>
+</svg>
+

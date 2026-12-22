@@ -1,0 +1,34 @@
+---
+title: "TwinRail: Selectable 5 V / 3.3 V Breadboard Supply"
+category: "PCB · Power · EC305"
+group: "PCB & Edge"
+tier: "compact"
+order: 10
+status: "Fabricated · 0 DRC, 0 ERC"
+summary: "TwinRail turns one 9 V adapter into two clean breadboard rails. An L7805 makes 5 V, an LM317 set by a 120 / 200 Ω divider makes 3.33 V, and two jumper selectors let each output run at either voltage on its own. Designed in KiCad on an 80 × 80 mm two-layer board, signed off with zero ERC and DRC errors, and taken to Gerbers."
+problem: "Mixed 5 V and 3.3 V prototypes need both rails on the same breadboard, from one wall adapter, with a way to check each rail and no risk of a floating ground."
+approach: "Linear regulation for low noise: a fixed L7805 for 5 V and an adjustable LM317 for 3.3 V, both fed straight from the 9 V jack. Each breadboard output has a three-pin selector, test loops sit on every rail, ground is a pour on both copper layers, and every part is through-hole so the board can be hand-soldered."
+achievements:
+  - "0 ERC errors, 0 DRC violations, 0 unconnected pads, 0 footprint errors"
+  - "Two independently selectable outputs (5 V or 3.3 V) from a single 9 V input"
+  - "80 × 80 mm two-layer board: 0.4 mm tracks, 0.25 mm clearance, ground pour on both layers, 15 vias"
+  - "Full fab package: Gerbers, drill files and maps, job file, BOM and an 18-page design report"
+specs: ["9 V in → 5 V + 3.3 V", "2 selectable outputs", "80 × 80 mm · 2 layers", "0 DRC · 0 ERC", "L7805 · LM317", "22 footprints, all THT"]
+tags: ["KiCad", "PCB design", "Power electronics", "Linear regulators", "Gerber / fab output"]
+gallery:
+  - src: "/projects/twinrail/board-3d-top.webp"
+    caption: "KiCad 3D view, top"
+  - src: "/projects/twinrail/board-3d-bottom.webp"
+    caption: "KiCad 3D view, bottom"
+repoUrl: "https://github.com/PiyushSingh0014/EC305-PCB-Project"
+---
+
+TwinRail was the EC305 board project: a supply that clips onto the end of a breadboard and gives both power rails a voltage of their choosing.
+
+The input side is simple on purpose. A 9 V adapter comes in through a centre-positive barrel jack, a red LED with a 560 Ω resistor shows the board is live, and a 1 µF capacitor sits right at the L7805's input. The 7805 gives a fixed 5 V with a 100 nF capacitor on its output. In parallel, an LM317 runs from the same 9 V; its 120 Ω and 200 Ω resistors set 1.25 V × (1 + 200 / 120) ≈ 3.33 V, and the 10 mA that flows through them doubles as the regulator's minimum load. A 1 µF capacitor steadies the 3.3 V rail.
+
+Each output (OUT A, OUT B) has a three-pin header next to it. A jumper on pins 1–2 connects it to 5 V, on pins 2–3 to 3.3 V. Four test loops (VIN, +5V, +3V3, GND) make it quick to probe.
+
+On the layout, power enters at the top-left, both regulators stand at the left edge where a heatsink can clip onto their tabs, the outputs sit on the right edge and the selectors along the bottom. Every track is 0.4 mm, ground is a copper pour on both layers stitched with vias, and four M3 holes mount it. ERC and DRC both came back clean before the Gerbers, drill files and BOM went out.
+
+Being linear, it trades efficiency for quiet rails: at 9 V in, the 5 V rail is about 56 % efficient and the 3.3 V rail about 37 %, and the rest is heat in the TO-220s. That is fine for breadboard currents; past a few hundred milliamps the regulators want heatsinks.

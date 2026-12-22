@@ -1,0 +1,32 @@
+---
+title: "8-Bit Harvard RISC Processor, RTL to GDSII"
+category: "VLSI · ASIC"
+group: "VLSI / ASIC"
+tier: "flagship"
+order: 9
+status: "GDSII complete · signoff clean"
+summary: "An 8-bit Harvard RISC processor with a custom 32-bit instruction set, written in Verilog and taken all the way to a 162 × 160 µm GDSII layout in GPDK 45 nm: Cadence Genus synthesis, Innovus floorplan, power grid, placement, clock tree and routing, closing timing with zero DRC violations."
+problem: "Writing RTL is only half of digital design. A processor is not real until it synthesises, closes timing, passes DRC and becomes a layout you could send to a fab."
+approach: "Built a single-cycle Harvard core in Verilog (separate 64 × 32 instruction memory and 256 × 8 data memory, 32 × 8 register file, 17-opcode ISA), verified it in SimVision, then ran it through Genus and Innovus. Alongside it, designed carry-lookahead, Wallace-tree, non-restoring divider and log-shifter units in combinational and pipelined form and compared their delay, area and power."
+achievements:
+  - "Timing closed at a 10 ns clock with +2.18 ns post-route slack, 0 of 5,788 paths violating"
+  - "0 DRC and 0 connectivity violations after NanoRoute on all 11 metal layers"
+  - "18,028 µm² of logic in 3,968 cells at 80.5 % core utilisation"
+  - "Pipelining cut the divider's critical path from 3,555 ps to 516 ps (6.9× faster)"
+specs: ["Custom 32-bit ISA · 17 opcodes", "+2.18 ns WNS @ 100 MHz", "0 DRC violations", "162 × 160 µm die · GPDK 45 nm", "3,968 cells · 18,028 µm²", "CLA · Wallace · divider · shifter"]
+tags: ["Verilog", "Cadence Genus", "Cadence Innovus", "SimVision", "GPDK 45 nm", "Computer arithmetic", "Physical design"]
+gallery:
+  - src: "/projects/harvard/die.webp"
+    caption: "The die, rendered from processor_top.gds"
+  - src: "/projects/harvard/innovus-layout.webp"
+    caption: "Post-route view in Innovus"
+repoUrl: "https://github.com/PiyushSingh0014/8-bit-harvard-processor"
+---
+
+The core is a **Harvard** machine: instructions and data live in separate memories, so an instruction fetch and a data load never fight over the same bus. Every instruction is 32 bits wide with a 6-bit opcode on top, and the whole datapath (fetch, decode, register read, ALU, write-back) completes in one clock.
+
+The arithmetic is where the experiments are. Each unit was written twice, once as pure combinational logic and once split into pipeline stages, and both versions went through Genus so the trade-off is measured, not guessed. Pipelining always costs area and power (more flip-flops), but it buys a much shorter critical path. The divider shows it best: eight stages turn a 3.5 ns path into half a nanosecond.
+
+Physical design followed the standard Innovus flow: a square floorplan at 80 % utilisation, M11/M10 power rings with M10 stripes every 5 µm, scan-flop placement, clock tree synthesis, then NanoRoute across all eleven metals with antenna fixing. The final checks came back clean: no DRC errors, no opens or shorts, and every timing path meeting the 10 ns clock with more than 2 ns to spare. The only flags left are 25 nets over the max-transition limit, which a few buffer upsizes would clear.
+
+The test program loads six one-hot values into R1 to R6 and combines them with XOR, OR and NOT. The waveform and the register file you can step through above both come from that same simulation.

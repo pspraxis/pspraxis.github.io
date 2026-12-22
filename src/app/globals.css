@@ -1,26 +1,1029 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────────────────────
+   ACCRETION — design tokens (v2: black, white, ice blue + disk gold)
+   Pure black ground and near-white type. Ice blue is the interface colour
+   (links, hovers, ticks, focus); the black hole's gold is kept for the few
+   words that deserve heat.
+   ────────────────────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --void: #030304;
+  --ink: #0b0b0d;
+  --ink-2: #121216;
+  --ink-3: #1b1b21;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.2);
+
+  --bone: #f4f3ef;
+  --sand: #a9abb1;
+  --dust: #6c707a;
+
+  --gold: #e3b062;
+  --gold-soft: #f1d6a6;
+  --amber: #d9822b;
+  --ember: #b04a2b;
+  --rose: #b97f76;
+  --plum: #4a2e3a;
+
+  --blue: #8fb3ff;
+  --blue-soft: #c9dafe;
+  --blue-deep: #2b4a8a;
+
+  /* legacy aliases so older components inherit the new palette */
+  --bg-primary: var(--void);
+  --bg-secondary: var(--ink);
+  --bg-surface: rgba(12, 12, 15, 0.72);
+  --bg-surface-hover: rgba(20, 20, 26, 0.88);
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --border-glow: rgba(143, 179, 255, 0.45);
+  --text-primary: var(--bone);
+  --text-secondary: var(--sand);
+  --text-muted: var(--dust);
+  --accent-violet: var(--ember);
+  --accent-cyan: var(--blue);
+  --accent-amber: var(--amber);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-void: var(--void);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-bone: var(--bone);
+  --color-sand: var(--sand);
+  --color-dust: var(--dust);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-amber: var(--amber);
+  --color-ember: var(--ember);
+  --color-rose: var(--rose);
+  --color-plum: var(--plum);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-deep: var(--blue-deep);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  overflow-x: clip;
+  background-color: var(--void);
+  color: var(--bone);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--void);
+  color: var(--bone);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(143, 179, 255, 0.35);
+  color: #ffffff;
+}
+
+/* ─── Typography ─────────────────────────────────────────────────────────── */
+/* Archivo, a grotesque with a width axis: set heavy and slightly expanded for
+   headings, so the type reads bold and simple against the black. */
+.font-display,
+.font-heading {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 640;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.font-display em:not(.font-editorial-italic),
+.font-display i:not(.font-editorial-italic),
+.font-display.italic,
+.font-display .italic {
+  font-style: normal;
+}
+.font-editorial {
+  font-family: var(--font-serif-editorial), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.font-editorial-italic {
+  font-family: var(--font-serif-editorial), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+/* The name on the home page */
+.font-name {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 860;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+/* Verse stays light and readable */
+.font-verse {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+.font-mono-tech,
+.label {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dust);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.prose-measure {
+  max-width: 68ch;
+}
+
+/* Gold leaf text — used once or twice per page, never as a wash */
+.text-gilded {
+  background: linear-gradient(100deg, #ffe9c2 0%, #f0b45c 45%, #e07a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ─── Surfaces ───────────────────────────────────────────────────────────── */
+/* "Instrument plate": a dark, slightly translucent panel with a hairline
+   border and a faint warm top highlight. No frosted-glass blobs. */
+.plate,
+.glass-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%),
+    rgba(10, 10, 13, 0.8);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+
+.plate-hover:hover,
+.glass-card:hover {
+  border-color: rgba(143, 179, 255, 0.35);
+}
+
+/* Corner ticks, like registration marks on a star chart */
+.ticks {
+  position: relative;
+}
+.ticks::before,
+.ticks::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgba(143, 179, 255, 0.6);
+  pointer-events: none;
+  transition: all 0.4s var(--ease-out);
+}
+.ticks::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.ticks:hover::before,
+.ticks:hover::after {
+  width: 18px;
+  height: 18px;
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 15%, var(--line-strong) 85%, transparent);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 46px;
+  padding: 0 1.4rem;
+  font-family: var(--font-body), ui-sans-serif, sans-serif;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+  color: var(--bone);
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+.btn:hover {
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.btn-solid {
+  background: var(--bone);
+  color: var(--void);
+  border-color: var(--bone);
+}
+.btn-solid:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue-soft);
+  color: var(--void);
+}
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s var(--ease-out), color 0.3s;
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+/* ─── Atmosphere ─────────────────────────────────────────────────────────── */
+/* Film grain over everything: a tiny SVG noise tile, nudged every frame */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* CSS-only sky used when WebGL is off or "Lite graphics" is chosen */
+.sky-fallback {
+  background:
+    radial-gradient(1200px 700px at 78% 18%, rgba(176, 74, 43, 0.16), transparent 60%),
+    radial-gradient(900px 600px at 10% 85%, rgba(185, 127, 118, 0.1), transparent 60%),
+    radial-gradient(600px 400px at 50% 50%, rgba(227, 176, 98, 0.05), transparent 70%),
+    var(--void);
+}
+.sky-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 240, 220, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 72% 12%, rgba(255, 230, 200, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 38% 68%, rgba(255, 245, 230, 0.9), transparent 60%),
+    radial-gradient(1px 1px at 88% 58%, rgba(255, 220, 190, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 22% 88%, rgba(255, 240, 220, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 58% 38%, rgba(255, 240, 220, 0.5), transparent 60%);
+  background-size: 420px 420px;
+}
+
+/* Hero legibility veil: text side on desktop, bottom on phones */
+.hero-veil {
+  background:
+    linear-gradient(90deg, rgba(7, 6, 5, 0.8) 0%, rgba(7, 6, 5, 0.38) 34%, rgba(7, 6, 5, 0) 58%),
+    linear-gradient(180deg, rgba(7, 6, 5, 0) 62%, rgba(7, 6, 5, 0.85) 92%, #070605 100%);
+}
+@media (max-width: 900px) {
+  .hero-veil {
+    background: linear-gradient(180deg, rgba(7, 6, 5, 0) 28%, rgba(7, 6, 5, 0.72) 62%, #070605 96%);
+  }
+}
+
+/* Infinity logo: a photon running the lemniscate */
+.inf-trace {
+  stroke-dasharray: 18 182;
+  animation: inf-run 4.8s linear infinite;
+}
+@keyframes inf-run {
+  to { stroke-dashoffset: -200; }
+}
+.inf-draw {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: inf-draw 1.6s var(--ease-out) forwards;
+}
+@keyframes inf-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Hero entrance (CSS so it runs before hydration) */
+.hero-in {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: hero-in 1.3s var(--ease-out) forwards;
+}
+@keyframes hero-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll cue */
+@keyframes fall {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(220%); opacity: 0; }
+}
+.cue-line {
+  animation: fall 2.4s var(--ease-in-out) infinite;
+}
+
+/* Slow orbital rotation used by the orbital index */
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* Mermaid diagrams: signal visibly flows along every edge */
+.mermaid-flow .flowchart-link,
+.mermaid-flow .edgePath path,
+.mermaid-flow path.relation {
+  stroke: var(--blue) !important;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 5 5;
+  animation: signal-flow 1.2s linear infinite;
+}
+.mermaid-flow .marker,
+.mermaid-flow marker path {
+  fill: var(--blue) !important;
+  stroke: var(--blue) !important;
+}
+.mermaid-flow .node rect,
+.mermaid-flow .node polygon,
+.mermaid-flow .node circle {
+  fill: #0e0e12 !important;
+  stroke: rgba(143, 179, 255, 0.45) !important;
+  rx: 2px;
+}
+.mermaid-flow .nodeLabel,
+.mermaid-flow .edgeLabel {
+  color: var(--bone) !important;
+  font-family: var(--font-plex-mono), monospace !important;
+}
+.mermaid-flow .edgeLabel { color: var(--sand) !important; background: var(--ink) !important; }
+@keyframes signal-flow {
+  to { stroke-dashoffset: -20; }
+}
+
+/* Drop cap for essays */
+.dropcap .prose-space > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 0.8;
+  margin: 8px 12px 0 0;
+  color: var(--gold);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: #24252b; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #3e4a66; }
+
+:focus-visible {
+  outline: 1px solid var(--blue);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .inf-draw { stroke-dashoffset: 0; }
+  .hero-in { opacity: 1; transform: none; }
+  .grain { animation: none; }
+}
+
+/* ─── Background films ───────────────────────────────────────────────────── */
+.sky-film {
+  animation: sky-in 1.4s var(--ease-out) both;
+}
+@keyframes sky-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+
+/* ---- Stark HUD: spec readouts + targeting reticle on project cards ---- */
+.hud-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-plex-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-soft);
+  background: rgba(143, 179, 255, 0.05);
+  border-left: 1px solid rgba(143, 179, 255, 0.7);
+  border-right: 1px solid rgba(143, 179, 255, 0.7);
+}
+.hud-tag::before {
+  content: "\25B8";
+  color: var(--blue);
+  font-size: 0.9em;
+}
+.hud-tag-lg { font-size: 11.5px; padding: 0.3rem 0.75rem; }
+
+.hud-reticle {
+  pointer-events: none;
+  position: absolute;
+  inset: 14px;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background:
+    linear-gradient(var(--blue), var(--blue)) top left / 18px 1px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) top left / 1px 18px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) top right / 18px 1px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) top right / 1px 18px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) bottom left / 18px 1px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) bottom left / 1px 18px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) bottom right / 18px 1px no-repeat,
+    linear-gradient(var(--blue), var(--blue)) bottom right / 1px 18px no-repeat;
+}
+.hud-reticle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12%;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  border: 1px solid rgba(143, 179, 255, 0.55);
+  border-radius: 9999px;
+  background:
+    linear-gradient(rgba(143,179,255,0.55), rgba(143,179,255,0.55)) center / 1px 64% no-repeat,
+    linear-gradient(rgba(143,179,255,0.55), rgba(143,179,255,0.55)) center / 64% 1px no-repeat;
+}
+.hud-card:hover .hud-reticle,
+.hud-card:focus-visible .hud-reticle {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-reticle { transition: none; }
+}
+
+/* ─── Lenis smooth scroll ────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Loader: the infinity mark draws quickly once the counter reaches 100 */
+.loader-mark .inf-draw {
+  animation-duration: 0.75s;
+}
+
+/* ─── Home dive: still-mode fallback (CSS only, reacts to --p) ───────────── */
+.dive-fallback-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36vmin;
+  height: 36vmin;
+  border-radius: 50%;
+  translate: -50% -50%;
+  box-shadow:
+    0 0 0 1px rgba(255, 226, 180, 0.9),
+    0 0 28px 4px rgba(227, 176, 98, 0.55),
+    0 0 90px 20px rgba(217, 130, 43, 0.18);
+  scale: calc(1 + var(--p, 0) * var(--p, 0) * 40);
+  opacity: calc(1 - var(--p, 0) * 4);
+}
+.dive-fallback-grid {
+  position: absolute;
+  inset: -50%;
+  background-image:
+    linear-gradient(rgba(143, 179, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(227, 176, 98, 0.12) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: clamp(0, calc((var(--p, 0) - 0.28) * 6), 0.9);
+  transform: perspective(600px) rotateX(58deg) scale(calc(0.6 + var(--p, 0) * 1.6)) rotateZ(calc(var(--p, 0) * 40deg));
+  mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 70%);
+}
+
+/* ─── Nav: a floating glass bar ──────────────────────────────────────────── */
+.nav-glass {
+  background: rgba(9, 10, 13, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 40px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out);
+}
+.nav-glass.is-scrolled {
+  background: rgba(9, 10, 13, 0.68);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Bracket corners on buttons (two opposite corners, grow on hover) ───── */
+.brk,
+.btn {
+  position: relative;
+}
+.brk {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.brk::before,
+.brk::after,
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  transition:
+    width 0.35s var(--ease-out),
+    height 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+}
+.brk::before,
+.btn::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--bone);
+  border-left: 1px solid var(--bone);
+}
+.brk::after,
+.btn::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--bone);
+  border-bottom: 1px solid var(--bone);
+}
+.brk:hover::before,
+.brk:hover::after,
+.btn:hover::before,
+.btn:hover::after {
+  width: 11px;
+  height: 11px;
+  border-color: var(--blue);
+}
+.btn-solid::before,
+.btn-solid::after {
+  display: none;
+}
+
+/* ─── Phase 2 · chip core ─────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .core-tile.brk {
+    position: absolute;
+    min-width: 170px;
+  }
+}
+.core-fallback {
+  --power: 0;
+  --rings: 0;
+  --shift: 1;
+  background-image: radial-gradient(circle, rgba(201, 218, 254, calc(0.05 + var(--power) * 0.08)) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+.core-fallback-rings {
+  position: absolute;
+  inset: -20%;
+  opacity: calc(var(--rings) * var(--power));
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, rgba(143, 179, 255, 0.28) 35px, transparent 37px);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 14%, #000 22%, transparent 60%);
+  animation: core-rings 3.2s linear infinite;
+}
+@keyframes core-rings {
+  to {
+    background-position: 0 0;
+    transform: scale(1.08);
+  }
+}
+.core-fallback-die {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(42vw, 300px);
+  aspect-ratio: 1;
+  transform: translate(calc(-50% + var(--shift) * 18vw), -50%) perspective(900px) rotateX(calc((1 - var(--rings)) * 48deg)) rotateZ(calc((1 - var(--rings)) * -18deg));
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(143, 179, 255, calc(var(--power) * 0.35)) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(143, 179, 255, calc(var(--power) * 0.25)) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(145deg, #121318, #040406 60%);
+  box-shadow:
+    0 0 0 1px rgba(227, 176, 98, 0.35),
+    0 0 calc(var(--power) * 90px) rgba(143, 179, 255, calc(var(--power) * 0.45));
+}
+@media (max-width: 767px) {
+  .core-fallback-die {
+    transform: translate(-50%, -50%) perspective(900px) rotateX(calc((1 - var(--rings)) * 48deg));
+  }
+}
+
+/* ─── Phase 2 · boot log ──────────────────────────────────────────────── */
+.boot-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.2em;
+  vertical-align: -0.15em;
+  background: var(--blue);
+  animation: boot-blink 1s steps(1) infinite;
+}
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hud-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--blue);
+  pointer-events: none;
+}
+.hud-corner.tl { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; }
+.hud-corner.tr { top: -1px; right: -1px; border-top: 1px solid; border-right: 1px solid; }
+.hud-corner.bl { bottom: -1px; left: -1px; border-bottom: 1px solid; border-left: 1px solid; }
+.hud-corner.br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
+
+/* ─── Phase 2 · missions rail ─────────────────────────────────────────── */
+.rail-via {
+  fill: #0a0a0c;
+  stroke: rgba(227, 176, 98, 0.4);
+  stroke-width: 1.5;
+  transition: fill 0.4s, stroke 0.4s, filter 0.4s;
+}
+.rail-via.is-lit {
+  fill: #e3b062;
+  stroke: #f4d9a8;
+  filter: drop-shadow(0 0 8px rgba(227, 176, 98, 0.9));
+}
+.rail-divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), var(--line) 60%, transparent);
+  transform: skewY(-1.2deg);
+  transform-origin: left;
+}
+.mission-card {
+  --mx: 0;
+  --my: 0;
+}
+.die-layer {
+  transform: translate3d(calc(var(--mx) * var(--d) * -1), calc(var(--my) * var(--d) * -1), 0);
+  transition: transform 0.6s var(--ease-out);
+}
+.mission-card .die-art {
+  transition: border-color 0.5s var(--ease-out);
+}
+.mission-card:hover .die-art {
+  border-color: rgba(143, 179, 255, 0.35);
+}
+.die-lit {
+  stroke-dasharray: 6 10;
+  animation: die-flow 2.4s linear infinite;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes die-flow {
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+/* ─── Phase 2 · doors ─────────────────────────────────────────────────── */
+.door-frame {
+  will-change: clip-path;
+}
+.twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+.play-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 34%;
+  bottom: -40%;
+  background:
+    linear-gradient(rgba(143, 179, 255, 0.5) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, rgba(143, 179, 255, 0.5) 1px, transparent 1px) 0 0 / 48px 100%;
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: top;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  animation: play-run 1.6s linear infinite;
+}
+@keyframes play-run {
+  to {
+    background-position: 0 48px, 0 0;
+  }
+}
+.play-packet {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 14px;
+  height: 22px;
+  margin-left: -7px;
+  background: #fff;
+  box-shadow: 0 0 24px 6px rgba(143, 179, 255, 0.8);
+  animation: play-dodge 2.8s ease-in-out infinite;
+}
+@keyframes play-dodge {
+  25% { transform: translateX(-80px); }
+  75% { transform: translateX(80px); }
+}
+.play-scan {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-grid,
+  .play-packet,
+  .die-lit,
+  .twinkle,
+  .core-fallback-rings {
+    animation: none;
+  }
+}
+
+/* ─── Phase 2 · footer die (still version) ────────────────────────────── */
+.footer-die-still {
+  position: absolute;
+  inset: 22%;
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(143, 179, 255, 0.25) 1px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(90deg, rgba(143, 179, 255, 0.18) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(145deg, #15161b, #040406 60%);
+  box-shadow: 0 0 0 1px rgba(227, 176, 98, 0.35), 0 0 80px rgba(143, 179, 255, 0.25);
+  transform: perspective(800px) rotateX(48deg) rotateZ(-20deg);
+}
+
+/* ─── Phase 4 · light pages (Vast-style bone) ─────────────────────────────
+   Re-points the colour tokens inside a light section, so every component
+   that uses text-bone / bg-void / border-line keeps working, inverted. */
+.theme-light {
+  --void: #ece8e3;
+  --ink: #e3dfd9;
+  --ink-2: #dad5ce;
+  --ink-3: #d0cbc3;
+  --line: rgba(10, 10, 12, 0.1);
+  --line-strong: rgba(10, 10, 12, 0.24);
+  --bone: #0c0c0e;
+  --sand: #46474d;
+  --dust: #7a7b80;
+  --gold: #8a5a12;
+  --gold-soft: #9a6a1f;
+  --blue: #2f55c0;
+  --blue-soft: #2a4aa6;
+  --bg-surface: rgba(255, 255, 255, 0.45);
+  --bg-surface-hover: rgba(255, 255, 255, 0.7);
+  color: var(--bone);
+  background: var(--void);
+}
+.theme-light ::selection {
+  background: #0c0c0e;
+  color: #ece8e3;
+}
+.theme-light .plate,
+.theme-light .hud-tag {
+  background: rgba(255, 255, 255, 0.35);
+}
+.cross {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  background: var(--bone);
+}
+.cross::before {
+  left: 7px;
+  top: 0;
+  width: 1px;
+  height: 15px;
+}
+.cross::after {
+  top: 7px;
+  left: 0;
+  width: 15px;
+  height: 1px;
+}
+.wordfill-word {
+  transition: color 0.25s linear;
+  color: var(--line-strong);
+}
+.wordfill-word.is-on {
+  color: var(--bone);
+}
+
+/* ---------- Poems: night island ---------- */
+.night-bar {
+  height: 3px;
+  animation: night-bar 1.1s ease-in-out infinite alternate;
+}
+@keyframes night-bar {
+  to {
+    height: 12px;
+  }
+}
+.island-sheet {
+  animation: island-sheet 0.45s ease-out both;
+}
+@keyframes island-sheet {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-bar,
+  .island-sheet {
+    animation: none;
+  }
+}
+
+/* ---------- Play: Packet Run ---------- */
+.crt-monitor {
+  perspective: 1100px;
+}
+.crt-monitor > div {
+  transform: rotateX(16deg) scale(1.12);
+  transform-origin: 50% 85%;
+}
+.crt-lines {
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+}
+.crt-flicker {
+  animation: crt-flicker 4s steps(60) infinite;
+}
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+/* About · story index: the current chapter's title slides in on change */
+.story-now {
+  animation: story-now 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes story-now {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-now {
+    animation: none;
+  }
+}
+
+/* /skills: the header slides away while the star map is full screen */
+.site-chrome {
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.45s ease;
+}
+html.sky-immersive .site-chrome {
+  transform: translate3d(0, -130%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* /skills pop-up: frosted glass chrome over the WebGL room */
+.glass-pill {
+  background: rgba(12, 16, 24, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.glass-panel {
+  background: linear-gradient(180deg, rgba(12, 16, 26, 0.58), rgba(5, 7, 12, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 80px -24px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+
+/* Premium rounded glass cards: project build sections + comments */
+.lux-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(143, 179, 255, 0.07), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008) 45%),
+    rgba(9, 10, 14, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 40px 90px -40px rgba(0, 0, 0, 0.8);
+}
+.lux-card--gold {
+  background:
+    radial-gradient(110% 80% at 100% 0%, rgba(227, 176, 98, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008) 45%),
+    rgba(9, 10, 14, 0.82);
+}
+.lux-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.lux-input {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.lux-input:focus {
+  border-color: rgba(227, 176, 98, 0.55);
+  box-shadow: 0 0 0 4px rgba(227, 176, 98, 0.08);
+}
+.theme-light .lux-card {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(10, 10, 12, 0.1);
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.25);
+}
+.theme-light .lux-track {
+  background: rgba(10, 10, 12, 0.08);
+}
+.theme-light .lux-input {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(10, 10, 12, 0.14);
 }

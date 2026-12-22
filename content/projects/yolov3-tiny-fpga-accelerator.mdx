@@ -1,0 +1,19 @@
+---
+title: "YOLOv3-Tiny Hardware Accelerator"
+category: "FPGA · AI Acceleration"
+group: "FPGA & AI"
+tier: "flagship"
+order: 8
+status: "Bharat AI-SoC 2025"
+summary: "A Q8.8 fixed-point YOLOv3-Tiny accelerator on a ZedBoard: 10–19× faster (536 ms) and 7–14× more energy-efficient than the ARM Cortex-A9 alone, using 73% of the DSPs and 66% of the BRAM. Built for Bharat AI-SoC 2025."
+problem: "YOLOv3-Tiny on the ZedBoard's ARM Cortex-A9 takes 5–10 seconds a frame: two cores and NEON can't keep up with 5.4 GOPS of convolution multiply-accumulates."
+approach: "Quantised the network to Q8.8 fixed point and ran it on five HLS IP blocks in the Zynq-7020 fabric at 100 MHz, with the ARM handling control. Wrote the pre- and post-processing from scratch, and swapped UART for a direct DDR dump to pull outputs 10–20× faster."
+specs: ["10–19× speedup", "7–14× energy efficiency", "536 ms latency", "Q8.8 fixed point", "73% DSP · 66% BRAM", "ZedBoard · Zynq-7020"]
+achievements: ["Bharat AI-SoC 2025", "10–19× faster than the ARM Cortex-A9 on the same chip", "7–14× less energy per frame (1.07 J)", "62.4% of theoretical peak throughput"]
+tags: ["C/C++", "Vivado HLS 2019.2", "Vitis IDE", "Python", "Zynq-7020", "Q8.8 fixed point", "CNN"]
+repoUrl: "https://github.com/PiyushSingh0014/yolov3-tiny-fpga"
+linkedinUrl: "https://www.linkedin.com/in/piyushsingh1/details/projects/"
+reportUrl: "/projects/yolov3/yolov3-tiny-report.pdf"
+---
+
+The accelerator follows the architecture in Yu & Bouganis, *A Parameterisable FPGA-Tailored Architecture for YOLOv3-Tiny* (ARC 2020). I tuned it to fit the Zynq-7020: 32 kernels, a memory partition of 8 and accumulator parallelism of 4, keeping every resource under a 90% budget so timing closes at 100 MHz.

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0e0c0a"/>
+  <!-- Oscilloscope Graticule -->
+  <g stroke="#ffffff" stroke-opacity="0.06">
+    <line x1="60" y1="70" x2="740" y2="70"/>
+    <line x1="60" y1="150" x2="740" y2="150"/>
+    <line x1="60" y1="230" x2="740" y2="230"/>
+    <line x1="60" y1="310" x2="740" y2="310"/>
+    <line x1="60" y1="390" x2="740" y2="390"/>
+    <line x1="196" y1="70" x2="196" y2="390"/>
+    <line x1="332" y1="70" x2="332" y2="390"/>
+    <line x1="468" y1="70" x2="468" y2="390"/>
+    <line x1="604" y1="70" x2="604" y2="390"/>
+  </g>
+  <rect x="60" y="70" width="680" height="320" stroke="#ffffff" stroke-opacity="0.16"/>
+  <!-- CH1 Square PWM -->
+  <path d="M60 200 H130 V120 H210 V200 H280 V120 H360 V200 H430 V120 H510 V200 H580 V120 H660 V200 H740" stroke="#E3B062" stroke-width="2"/>
+  <!-- CH2 Filtered Analog -->
+  <path d="M60 310 C110 240, 170 360, 230 300 C290 240, 350 360, 410 300 C470 240, 530 360, 590 300 C650 240, 700 330, 740 300" stroke="#B04A2B" stroke-width="2.2"/>
+  <text x="72" y="96" fill="#E3B062" font-family="monospace" font-size="11">CH1: 5.0V/div  PWM_DRV</text>
+  <text x="72" y="114" fill="#B04A2B" font-family="monospace" font-size="11">CH2: 2.0V/div  LPF_OUT</text>
+  <text x="400" y="445" text-anchor="middle" fill="#B3A893" font-family="monospace" font-size="12">ECE LAB CAPTURE // DUAL-CHANNEL TELEMETRY</text>
+</svg>

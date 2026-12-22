@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local backups of the previous design
+_archive/
+
+# local source material: never upload (the repository is public)
+/stock_video/
+/stock_images/
+/memories_pic/
+/certificates/
+/shravan/
+/iron-man_mark_85__rigged.glb
+/xaa
+*.tmp.mp4

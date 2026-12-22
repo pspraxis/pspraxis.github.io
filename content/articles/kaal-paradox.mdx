@@ -1,0 +1,92 @@
+---
+title: "The Circle We Mistook for a Line"
+subtitle: "Notes from the Kaal Paradox on time, return, and the shape of everything"
+series: "The Kaal Paradox"
+date: "2026-12-21"
+kind: "Article"
+order: 2
+emblem: "kaal"
+companion: "shunya-paradox"
+summary: "If space can close on itself, can time? A walk from Minkowski's minus sign to imaginary-time circles, flat tori and Krikalev's clock, asking why a loop could feel like a one-way street."
+tags: ["Kaal", "Spacetime", "Cosmology", "Philosophy"]
+---
+
+We were taught to picture time as a road with an arrowhead: it starts somewhere, it runs on forever, and we are all being carried along it. The Shunya Paradox asked whether *space* might be a loop whose bend we are simply too small to notice. The Kaal Paradox asks the next question. If space can close on itself, can time? And if it can, why does it feel so much like a one-way street?
+
+## 1. The feeling is data, not noise
+
+Imagine a flat creature living on a plane while a sphere passes through it. It never sees a sphere. It sees a point appear from nowhere, grow into a circle, swell, shrink, and vanish. It would swear that *something happened*. And it would be right: it has made an accurate record of a real object, one dimension short. The sphere never changed. Change was the creature's way of reading a shape it could not hold all at once.
+
+<Flatland />
+
+So when we say we feel time passing, we need not call it an illusion. It may be the same thing: cross-sections of something extended in a direction we cannot look along. The feeling is real. It is just written in a lower format than the thing it describes.
+
+## 2. The one minus sign that makes time different
+
+It is fashionable to say "time is the fourth dimension," as if it were a fourth spatial axis. It is not, and the difference matters. Since Minkowski (1908), the distance between two events is
+
+<Eq t="ds^2 = -\,c^2\,dt^2 + dx^2 + dy^2 + dz^2," />
+
+not <M t="c^2\,dt^2 + dx^2 + dy^2 + dz^2" />. That single sign changes the geometry. In ordinary space, turning through an angle <M t="\theta" /> preserves <M t="x^2 + y^2" />, and you can turn north into east. When space and time mix, the transformation that preserves <M t="-t^2 + x^2" /> is a boost (set <M t="c = 1" />):
+
+<Eq t="\begin{gathered} t' = t\cosh\varphi + x\sinh\varphi, \qquad x' = x\cosh\varphi + t\sinh\varphi, \\[4pt] \cosh^2\varphi - \sinh^2\varphi = 1. \end{gathered}" m="\begin{gathered} t' = t\cosh\varphi + x\sinh\varphi, \\[3pt] x' = x\cosh\varphi + t\sinh\varphi, \\[3pt] \cosh^2\varphi - \sinh^2\varphi = 1. \end{gathered}" />
+
+Rotations trace circles; boosts trace hyperbolas, and a hyperbola <M t="t = \tau\cosh\varphi" /> never gets below <M t="t = \tau" />. You can tilt your worldline, but you can never turn it into a space direction. That is why you can walk back to your house but not back to your childhood.
+
+<SpaceVsSpacetime />
+
+> The speed of light is not a speed limit bolted onto the world. It is the edge of the hyperbola, built into the shape itself.
+
+## 3. The arrow was never in the equations
+
+Run almost any fundamental law with <M t="t \to -t" /> and nothing breaks. Two billiard balls colliding look fine in reverse. A cup shattering does not, and the usual answer is entropy: broken states outnumber whole ones, so systems drift toward disorder. But that only explains the slope, not why the hill started so high. The universe must have begun with extraordinarily low entropy, which Penrose estimated at roughly one part in <M t="10^{10^{123}}" />. The direction of time is not a law. It is a *boundary condition*.
+
+Go deeper and time goes missing altogether. The Wheeler–DeWitt equation for the whole universe reads
+
+<Eq t="\hat{H}\,|\Psi\rangle = 0," />
+
+with no <M t="\partial/\partial t" /> anywhere in it. The Hamiltonian, which in ordinary quantum mechanics generates change, gives zero. Tryon's zero-energy universe and this zero of the Wheeler–DeWitt equation are different statements reached by different roads, but it is hard not to notice that both end at Shunya.
+
+## 4. A circle of time is already in the textbooks
+
+Physicists wrap time into a circle every day. Rotate to imaginary time, <M t="t \to -i\tau" />, and the minus sign in the metric flips. A system at temperature <M t="T" /> is then described by a theory in which <M t="\tau" /> is periodic:
+
+<Eq t="Z(\beta) = \operatorname{Tr} e^{-\beta \hat{H}}, \qquad G(\tau + \beta) = G(\tau), \qquad \beta = \frac{\hbar}{k_B T}." m="\begin{gathered} Z(\beta) = \operatorname{Tr} e^{-\beta \hat{H}}, \\[3pt] G(\tau + \beta) = G(\tau), \\[3pt] \beta = \frac{\hbar}{k_B T}. \end{gathered}" />
+
+Hot systems live on small time-circles, cold ones on large circles, and only at absolute zero does the circle open into a line. This is imaginary time, a calculational device, so I will not oversell it. But an infinite time line is clearly an assumption, not something we discovered.
+
+<TimeCircle />
+
+## 5. Flat does not mean infinite
+
+Planck data give a spatial curvature of <M t="\Omega_K = 0.0004 \pm 0.0018" />, so space is flat to about two parts in a thousand. Most people then conclude the universe must be infinite. It does not follow. Curvature is local: it tells you what happens to triangles near you. Topology is global: it tells you how the neighbourhoods are sewn together. The flat three-torus
+
+<Eq t="T^3 = \mathbb{R}^3/(L\mathbb{Z})^3, \qquad ds^2 = dx^2 + dy^2 + dz^2, \qquad V = L^3," m="\begin{gathered} T^3 = \mathbb{R}^3/(L\mathbb{Z})^3, \\[3pt] ds^2 = dx^2 + dy^2 + dz^2, \\[3pt] V = L^3, \end{gathered}" />
+
+has zero curvature everywhere, no edge and no centre, and is finite. A straight line <M t="\mathbf{x}(s) = \mathbf{x}_0 + s\,\hat{\mathbf{n}}" /> along an axis closes up after <M t="s = L" />. Matched circles in the microwave background would appear only if <M t="L/2 < \chi_{LS}" />, the radius of the last-scattering sphere. None have been found, so the honest conclusion is
+
+<Eq t="\begin{gathered} L \gtrsim 2\chi_{LS} \quad\Longrightarrow \\[4pt] \text{“infinite” and “a loop bigger than our horizon” give identical data.} \end{gathered}" m="\begin{gathered} L \gtrsim 2\chi_{LS} \;\Longrightarrow \\[3pt] \text{“infinite” and} \\ \text{“a loop bigger than our horizon”} \\ \text{give identical data.} \end{gathered}" />
+
+<FlatTorus />
+
+## 6. The infinity sign is a shadow
+
+Take the closed curve <M t="\gamma(t) = (\cos t,\ \sin t\cos t,\ \sin t)" /> in three dimensions and drop the last coordinate. You get a figure-eight. The two branches cross at <M t="(0, 0)" /> when <M t="t = \pi/2" /> and <M t="t = 3\pi/2" />, but there the third coordinate is <M t="+1" /> and <M t="-1" />, so in three dimensions the curve never touches itself. The crossing lives in the shadow, not in the loop. We wrote ∞ for endlessness, and the mark we chose is a circle drawn by someone one dimension short.
+
+<ShadowLoop />
+
+## 7. Going back, going forward
+
+Forward travel is already done. For an orbiting astronaut, <M t="\Delta\tau/\tau \approx -\,v^2/2c^2 + \Delta\Phi/c^2" />. For Sergei Krikalev (<M t="v \approx 7.7" /> km/s, 803 days <M t="\approx 6.9 \times 10^7" /> s) the velocity term gives <M t="\approx 3.3 \times 10^{-10}" />, about 0.023 s, and the weaker gravity at altitude gives back about 0.003 s. He arrived roughly 0.02 s younger than he otherwise would have: the shorter path through the block, with nothing deleted.
+
+Backward travel is allowed by general relativity (Gödel, 1949) but may be forbidden by Hawking's chronology protection. If the fourth axis really were a circle, the Shunya Torus <M t="T^3 \times S^1" />, then <M t="ds^2 = -dt^2 + d\mathbf{x}^2" /> with <M t="t \sim t + T" /> makes the curve <M t="\mathbf{x} = \text{const}" /> a closed timelike loop of proper length <M t="T" /> through every event. Two readings compete: Novikov's single self-consistent loop, or Deutsch's branching, where a branch is simply another arc of the same compact figure. I would add one more thought: on a closed loop, entropy cannot keep rising all the way round. The arrow would then be a local slope, the way "uphill" exists on a globe without the Earth having a top.
+
+> A circle large enough is indistinguishable from a straight line, and a straight line long enough is a circle you have not finished.
+
+## What I hold lightly, and what I hold firmly
+
+Minkowski's geometry, the minus sign, imaginary-time periodicity, flat tori, and Krikalev's clock are established. The block universe is a contested reading. The Shunya Torus is a conjecture, and it fails if we find matched circles that close space but not time, a measurable curvature, cosmic rotation, or a proof that chronology protection forbids closed timelike curves.
+
+<Ledger />
+
+In Sanskrit, *Kaal* means time, but also the wheel, the ending, and the return. Hawking said that asking what came before the Big Bang is like asking what lies south of the South Pole: the question feels urgent and turns out to be malformed, because going that way is coming back. Perhaps we are not racing toward an end. Perhaps we are walking a very large circle, and calling the part we can see a road.

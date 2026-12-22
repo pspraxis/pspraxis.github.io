@@ -1,0 +1,32 @@
+---
+title: "Sajag: Offline Scam & Threat Guard for Indian Homes"
+category: "Edge AI · Arm Bharat AI-SoC 2026–27 · PS3 Cybersecurity"
+group: "PCB & Edge"
+tier: "flagship"
+order: 2
+status: "Ongoing · Phase 1 submitted"
+summary: "Sajag (सजग, vigilant) protects a home and the people in it from scams, without the cloud. An Android app checks every SMS and chat on the phone in milliseconds and alerts at once; a Raspberry Pi 4 Home Hub checks messages, links and files again, watches every device on its Wi-Fi, blocks scam websites for the whole home, and has Llama 3.2 1B, quantised and run with ExecuTorch on the Arm CPU, explain each alert in two plain sentences. The same model runs on the phone when it is away from home."
+problem: "Indian scams arrive as SMS and WhatsApp messages that look like the bank, the electricity board or a delivery company. Phones flag little, cloud checkers need your messages, and a warning that just says 'spam' does not tell anyone what to do."
+approach: "Small, measurable checkers decide (rules for Indian scams, character n-gram logistic regressions, sender-ID odds, a 392,000-domain phishing list, flow rules), and Llama only explains, from checked evidence and fixed phrases, never from the message itself. The phone and the hub run the same rules and weights, so each works alone and both agree when they meet."
+achievements:
+  - "Flags 87.9 % of 859 real Indian scam campaigns it never saw (Fishing for Smishing): banking 97 %, telecom 93 %, delivery 11 / 11"
+  - "SMS model: F1 0.950 on held-out messages; 95.6 % of scams flagged, 1.2 % of normal messages"
+  - "Network monitor: all 10 network-level CIC-IDS2017 attacks, 7 within the first minute; 0 false alarms in 20,960 lab flows"
+  - "Llama 3.2 1B on Arm: 18–31 s per explanation on the Pi 4's Cortex-A72 (own C++ engine), 3.6 s on the Galaxy S25"
+  - "Phone (Kotlin) and hub (Python) agree on all 16,272 test messages; 379 automated tests"
+specs: ["87.9 % of real Indian scams caught", "F1 0.950 · 1.2 % false alarms", "10 / 10 network attacks", "Llama 3.2 1B · INT4 · ExecuTorch", "Pi 4 Cortex-A72 + Android", "100 % offline"]
+tags: ["ExecuTorch", "Llama 3.2 1B", "Arm Cortex-A72", "Android · Kotlin", "FastAPI", "scikit-learn", "NFStream", "dnsmasq", "ESP32", "C++"]
+repoUrl: "https://github.com/PiyushSingh0014/ps3-guardian-arm"
+linkedinUrl: "https://www.linkedin.com/feed/update/urn:li:activity:7536379638865043456/"
+videoUrl: "https://www.youtube.com/watch?v=hbyHlChu4ys"
+reportUrl: "/projects/sajag/sajag-phase1-report.pdf"
+heroVideo: "/video/sajag_concept_video.mp4"
+---
+
+Sajag was built for Problem Statement 3 (Cybersecurity and Digital Safety) of the Arm Bharat AI-SoC Student Challenge 2026–27, by Piyush Singh (lead), Anshu Patra and Harshit Oraon. It began as "PS3 Guardian"; Phase 1 was submitted in November 2026 after 54 numbered updates, each tested and pulled onto the real Pi.
+
+The plan runs in three stages. First the Home Hub protects every device on its Wi-Fi. Then Sajag on each phone protects its owner anywhere. Then phones feed the hub real messages, with consent and every digit masked, so the next model learns from Indian inboxes instead of public spam sets.
+
+Two things shaped every choice. The verdict must never wait: Phone Guard answers in about 1–10 ms and the notification carries the steps (call 1930, report at cybercrime.gov.in) straight from a playbook written from official advice. And Llama must never be steered by a scammer: it sees only the scam type, a checked fact and fixed phrases such as "says your electricity will be cut off", then a grounding checker drops any sentence that invents a number, link or organisation.
+
+The hardest part was the Pi 4 itself. ExecuTorch's prebuilt wheel crashed with "Illegal instruction"; a disassembly tool we wrote found 43 Armv8.1 atomic instructions in its LLM operators, and the Cortex-A72 is Armv8.0. So we built our own engine with the Arm GNU toolchain for armv8-a, kept the model resident, cached the 512-token prompt prefix, and read each case in fixed 32-token pieces so the same alert always gets the same answer. Phase 2 (to 5 February 2027) automates the learning loop, adds Llama 3.2 3B on the phone, more Indian languages and a local VPN for the phone's own traffic.

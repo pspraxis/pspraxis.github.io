@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#070605"/>
+  <!-- Outer Package Frame -->
+  <rect x="190" y="55" width="420" height="340" rx="12" fill="#0e0c0a" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Die Core -->
+  <rect x="245" y="105" width="310" height="240" rx="4" fill="#13100d" stroke="#E3B062" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Internal Silicon Macro Blocks -->
+  <rect x="265" y="125" width="125" height="90" rx="3" fill="#1a1612" stroke="#B04A2B" stroke-opacity="0.7"/>
+  <text x="327" y="174" text-anchor="middle" fill="#EDE4D3" font-family="monospace" font-size="11">MSB EXACT</text>
+  <rect x="410" y="125" width="125" height="90" rx="3" fill="#15110d" stroke="#E3B062" stroke-opacity="0.7"/>
+  <text x="472" y="174" text-anchor="middle" fill="#E3B062" font-family="monospace" font-size="11">LSB APPROX</text>
+  <rect x="265" y="232" width="270" height="92" rx="3" fill="#16130f" stroke="#ffffff" stroke-opacity="0.2"/>
+  <text x="400" y="282" text-anchor="middle" fill="#B3A893" font-family="monospace" font-size="11">CONTROL / DMA / TELEMETRY BUS</text>
+  <!-- Bond Wires / Pins -->
+  <g stroke="#E3B062" stroke-opacity="0.45" stroke-width="1.5">
+    <line x1="165" y1="130" x2="245" y2="130"/>
+    <line x1="165" y1="170" x2="245" y2="170"/>
+    <line x1="165" y1="210" x2="245" y2="210"/>
+    <line x1="165" y1="250" x2="245" y2="250"/>
+    <line x1="165" y1="290" x2="245" y2="290"/>
+    <line x1="555" y1="130" x2="635" y2="130"/>
+    <line x1="555" y1="170" x2="635" y2="170"/>
+    <line x1="555" y1="210" x2="635" y2="210"/>
+    <line x1="555" y1="250" x2="635" y2="250"/>
+    <line x1="555" y1="290" x2="635" y2="290"/>
+  </g>
+  <text x="400" y="425" text-anchor="middle" fill="#776E60" font-family="monospace" font-size="11">FIG 1.2 // SILICON FLOORPLAN &amp; HARDWARE SCHEMATIC</text>
+</svg>

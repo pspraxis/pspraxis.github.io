@@ -1,0 +1,22 @@
+---
+title: "Timed-Lane Engine: A Protocol-Emulator ASIC"
+category: "ASIC · Tiny Tapeout · Jane Street challenge"
+group: "VLSI / ASIC"
+tier: "flagship"
+order: 1
+status: "Ongoing · work in progress"
+summary: "Work in progress: my entry for the Jane Street × Tiny Tapeout protocol-emulator challenge. A reprogrammable chip on IHP 130 nm with three timed lanes, each a small PIO-like machine with its own NCO bit clock, clock recovery and a hardware coding chain (CRC, bit stuffing, NRZI, Manchester), so new protocols are added in firmware after fabrication."
+problem: "The challenge asks for one small chip, in 8 × 4 Tiny Tapeout tiles with 24 pins and a 60 MHz clock, that can speak communication protocols its designers never planned for. PIO-style engines time bits well but have no clock recovery, CRC or bit stuffing, so USB, CAN or HDLC need a CPU beside them."
+approach: "Split protocols into seven dimensions (clocking, line code, bit transforms, framing, integrity, bus discipline, transactions) and give each one generic hardware: per-lane NCO ticks with a DPLL, a configurable coding chain, open-drain pin emulation and readback for arbitration. Froze the ISA with a Python golden model and assembler in week 1, then verified the RTL in lockstep against it, with formal proofs and planted bugs, and hardened the full chip every week with LibreLane on GitHub Actions."
+specs: ["3 lanes · 32 × 24-bit IMEM each", "IHP SG13CMOS5L · 8 × 4 tiles", "60 MHz · +2.98 ns typical", "16 protocols · 3 blind"]
+achievements:
+  - "Hardens on the 8 × 4 slot and passes the Tiny Tapeout precheck and gate-level test, zero LVS errors"
+  - "16 protocols run on the same chip, each checked in lockstep RTL vs model"
+  - "3 blind protocols, chosen after the ISA freeze, worked on the first run"
+  - "5 formal proofs pass; all 9 planted bugs caught; coverage 175 of 176 bins"
+  - "Target: submission by 18 Jan 2027 for the March 2027 IHP shuttle"
+tags: ["Verilog", "Tiny Tapeout", "IHP 130 nm", "LibreLane", "OpenROAD", "Yosys", "SymbiYosys", "cocotb", "Python", "Vivado", "Digital VLSI"]
+repoUrl: "https://github.com/PiyushSingh0014/ttihp-timed-lane-engine"
+---
+
+**Build notes.** The chip as built differs from the 5 December plan in two ways that came out of the weekly hardening runs: four lanes did not route on the slot's three signal layers (Metal3 reached 97 %), so it ships three, and the RV32E control core was dropped, leaving transaction logic to the demo board's RP2350 over the SPI host port. The register map keeps a slot for a fourth lane. Timing is signed off at the typical corner; the slow corner (1.08 V, 125 °C) still misses 60 MHz by 5.23 ns and is open work before the deadline.

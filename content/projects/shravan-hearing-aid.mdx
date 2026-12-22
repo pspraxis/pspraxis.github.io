@@ -1,0 +1,21 @@
+---
+title: "Shravan: A Hearing Aid That Tests, Fits and Tunes Itself"
+category: "DSP · VLSID 2027 Design Contest"
+group: "DSP"
+tier: "flagship"
+order: 11
+status: "Concept · not built yet"
+summary: "A concept for a low-cost hearing aid on India's own THEJAS32 RISC-V chip (C-DAC ARIES v3.0). It would test the wearer's hearing with its own tones, turn the result into gains with the NAL-R rule, and then work as an 8-band compressive hearing aid that handles every sample as it arrives. Nothing is built yet: every number here comes from the proposal's simulation."
+problem: "About 63 million people in India live with significant hearing loss, yet very few wear an aid. Decent digital aids cost more than Rs. 40,000 an ear, and the audiologists who test and fit them are mostly in big cities."
+approach: "One standalone device that tests, fits and amplifies by itself, with no clinic and no phone: a clinical Hughson–Westlake self-test, a NAL-R self-fit, and a fixed-point 8-band chain that runs on every sample inside a 16 kHz interrupt on a 100 MHz RV32IM core."
+specs: ["2.3 ms delay, simulated worst case", "0.1 dB fit to NAL-R target, simulated", "88 % of self-test thresholds within ±5 dB, simulated", "≈42 % CPU at 100 MHz, estimated", "C-DAC ARIES v3.0 · THEJAS32 RV32IM"]
+tags: ["DSP", "RISC-V", "Fixed-point", "Audiology", "Assistive tech", "MATLAB"]
+---
+
+**Where this stands.** Shravan is an idea-stage mission. The Stage-1 proposal is written, and its signal chain, fitting rule, fixed-point arithmetic and self-test were modelled in MATLAB for a mild-to-moderate sloping hearing loss. No firmware, board or hardware exists yet, so nothing on this page is a measured result.
+
+**Why per-sample.** People start to notice a hearing-aid delay at about 3–5 ms and dislike anything past 10 ms. Collecting one 128-point FFT frame at 16 kHz already takes 8 ms, so Shravan skips frames entirely: every sample goes through the whole chain inside one 16 kHz timer interrupt, in integer maths, on a core with no floating-point unit or DSP instructions.
+
+**The new part.** The eight IIR bands overlap, so setting each band to its own target leaves errors where they meet. Shravan solves all eight gains together, by least squares on the summed response, which keeps the simulated fit within 0.1 dB of the NAL-R prescription at the test frequencies.
+
+**How it would be proved.** Delay from a measured impulse response, real gains against NAL-R with a reference microphone, CPU load from a GPIO pin toggled inside the interrupt, and repeated self-tests. The firmware is meant to match the MATLAB model bit for bit. Later, the filterbank and compression datapath would be synthesised in Cadence Genus as a hearing-aid DSP block for a future Chips-to-Startup tape-out.

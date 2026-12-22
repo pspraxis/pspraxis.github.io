@@ -1,0 +1,29 @@
+---
+title: "Real-Time Audio-Visual Zooming"
+category: "DSP · IEEE SP Cup 2026"
+group: "DSP"
+tier: "flagship"
+order: 3
+status: "Ranked 7th globally · IEEE SP Cup 2026"
+summary: "Audio zoom for a phone: two microphones 8 cm apart, one talker to keep and an interferer to remove. A neural network (SAEGE-UNet) estimates which time-frequency bins belong to the talker, and that mask guides a distortionless Restricted TFLC beamformer that does the actual separation. Ranked 7th globally at IEEE SP Cup 2026, running on Android in C++."
+problem: "Two microphones on a phone hear everyone in the room. Neural separators sound good in clean rooms but distort speech and break down in reverb; classic beamformers never distort the talker but need to know what is noise. With only 8 cm of spacing, the phase cue even aliases above 2.14 kHz."
+approach: "Use each method for what it is good at. A Speech-Adapted Efficient Group Enhanced UNet reads five per-bin features (log magnitude, inter-mic phase as sin/cos, a frequency map, coherence) and predicts an ideal ratio mask. The mask builds the noise covariance for two MVDR beamformers, which a Restricted TFLC loop combines bin by bin for 20 iterations, always keeping the talker untouched. The same pipeline was ported to MATLAB for the competition and to C++ (ONNX Runtime, Eigen, OpenMP) for an Android app."
+achievements:
+  - "Ranked 7th worldwide at IEEE Signal Processing Cup 2026 (AV Zoom)"
+  - "SP Cup Task 1 (anechoic): SINR −2.1 → +10.9 dB, SIR 21.6 dB; Task 2 (reverberant): SINR +7.9 dB, SIR 18.2 dB"
+  - "Tested on 20,018 simulated rooms: mean SINR gain +11.3 dB anechoic and +9.1 dB reverberant, positive in 99.99 % of them"
+  - "Beats a DeepFPU-RNN + SMVB baseline on every metric, and the anechoic SINR even edges the oracle-mask upper bound"
+specs: ["Ranked 7th globally", "+10.9 dB SINR (anechoic)", "+7.9 dB SINR at RT60 0.5 s", "20,018 rooms benchmarked", "2 mics · 8 cm · 16 kHz", "SAEGE-UNet + RTFLC beamformer"]
+tags: ["Beamforming", "MVDR", "TFLC", "Deep learning", "PyTorch", "ONNX Runtime", "C++ / Android", "MATLAB", "pyroomacoustics"]
+repoUrl: "https://github.com/casperlabs-iiitdmk/neural-guided-beamformer"
+---
+
+The competition brief was a phone recording a video: pinch to zoom on a person, and the audio should zoom with it. Underneath that is a hard array-processing problem. Two microphones only 8 cm apart, a talker straight ahead, a second voice or noise source 40° to the side at the same loudness, white noise on top, and in Task 2 a room that echoes for half a second.
+
+Pure deep-learning separators (Conv-TasNet, DCCRN and friends) can sound impressive, but they rebuild the speech themselves, so they can smear it, and reverberation in a 2-mic geometry throws them off. A beamformer only ever applies a linear filter to what the mics heard and is constrained to pass the talker unchanged, but it needs good noise statistics. So the network is used only as a **prior**: it says which bins look like noise, and the beamformer does the separation.
+
+The beamformer is a Restricted TFLC (time-frequency-bin-wise linear combination). Two MVDR filters are kept; in every bin the output is the convex mix of the two with the least power, and each filter is then re-estimated only from the bins it won. Since both filters keep the talker exactly, every mix does too. All the inverses are 2 × 2, so they are written in closed form, which is what makes it fast enough for a phone.
+
+Beyond the submission, the repo carries a batch harness that simulated and scored over 20,000 rooms with pyroomacoustics, ablations against an oracle mask and a DeepFPU-RNN + SMVB pipeline, end-to-end baselines trained with Asteroid, a Python ↔ MATLAB parity checker used to port the model for judging, and the Android app with a native C++ engine.
+
+My own piece on the visual side was the lip-based visual voice activity detector (DCT features of the mouth region, 100 % on GRID, 15 % faster than AAM), which tells the system when the person on screen is actually talking.

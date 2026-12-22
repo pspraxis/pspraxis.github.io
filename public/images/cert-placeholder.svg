@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#0e0c0a"/>
+  <rect x="28" y="28" width="744" height="464" rx="10" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="42" y="42" width="716" height="436" rx="6" stroke="#E3B062" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- Corner Registration Marks -->
+  <path d="M56 70 V56 H70 M730 56 H744 V70 M56 450 V464 H70 M730 464 H744 V450" stroke="#E3B062" stroke-width="1.5"/>
+  <path d="M400 175C382 145 344 133 324 153C304 173 315 210 348 210C374 210 390 189 400 175C410 161 426 140 452 140C485 140 496 177 476 197C456 217 418 205 400 175Z" stroke="#E3B062" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="400" y="285" text-anchor="middle" fill="#EDE4D3" font-family="system-ui, sans-serif" font-size="24" font-weight="700" letter-spacing="2">VERIFIED CREDENTIAL</text>
+  <text x="400" y="325" text-anchor="middle" fill="#B3A893" font-family="monospace" font-size="13">PIYUSH SINGH · IIITDM KURNOOL · ECE</text>
+</svg>

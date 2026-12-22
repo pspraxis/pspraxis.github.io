@@ -1,0 +1,21 @@
+---
+title: "RTL Libraries: A Cell Library Built by Script"
+category: "VLSI · Custom IC · SKILL"
+group: "VLSI / ASIC"
+tier: "flagship"
+order: 4
+status: "Built · 30 cells, pre-checked"
+summary: "Thirty digital cells for Cadence Virtuoso on the gpdk045 45 nm kit, written entirely as scripts: static CMOS, transmission-gate and pass-transistor versions of the basic gates, adders, subtractors and a D latch. One command builds a cell's schematics, symbols, testbench and layout and simulates it; one more builds the whole library."
+problem: "Drawing every gate by hand in Virtuoso, in three logic styles, with a testbench and a layout for each, is slow and easy to get wrong, and the work cannot be repeated or compared fairly. I wanted the cells to be code: rebuilt from nothing, identical every time, and easy to extend."
+approach: "Wrote each cell as a SKILL build script (hierarchical leaf cells, top cell, symbols and a Gray-code testbench), an OCEAN simulation script and, for static CMOS, a SKILL layout script that places the kit's pcells, reads its rules from the techfile and joins equal-height leaves like standard cells, routing each net on its own Metal3 track. A manifest and one shell tool, rtl.sh, run build, layout and simulation for one cell, a family or all 30, checking every step."
+achievements:
+  - "30 cells and 349 transistors in three families: static CMOS, transmission gate and pass-transistor logic"
+  - "One command per cell, or one for the whole library: bash rtl.sh run all"
+  - "8 static CMOS cells with script-drawn layouts at one 2.6 µm cell height, plus LVS rules"
+  - "Pre-checked in ngspice: all 22 TG and PTL cells correct at full swing, largest dip 88 mV"
+specs: ["Cadence Virtuoso · gpdk045", "SKILL + OCEAN scripts", "CMOS · TG · PTL", "One-command build"]
+tags: ["Cadence Virtuoso", "SKILL", "OCEAN", "Spectre", "PVS", "gpdk045", "Custom layout", "Bash"]
+repoUrl: "https://github.com/PiyushSingh0014/RTL-Libraries"
+---
+
+**Build notes.** Written for the IIITDM Kurnool VLSI lab machine (Virtuoso IC6.1.8, Spectre 21.1, PVS 22.20, gpdk045 v3.5), where there is no internet and every file is copied in by hand, so each script had to run first time with no window open. Before delivery, every build script was parsed back into a SPICE netlist and run in ngspice with generic level-1 models, and every layout was mirrored in Python to check that each net is one piece and that metal and poly gaps hold. Delay and power are measured from the Spectre waveforms, so this page quotes none.
