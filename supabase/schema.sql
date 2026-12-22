@@ -239,3 +239,19 @@ as $$
 $$;
 
 grant execute on function public.check_research_access(text, text) to anon, authenticated;
+
+-- ============================================================
+-- DATA API GRANTS
+-- Supabase projects made after 30 May 2026 expose no table to the website
+-- until it is granted here. The row level security policies above still
+-- decide which rows each visitor can see or change.
+-- ============================================================
+grant select on public.comments, public.ratings, public.contributions, public.game_scores to anon;
+grant select, insert, delete on public.comments to authenticated;
+grant select, insert, update on public.ratings to authenticated;
+grant select, insert, update, delete on public.contributions to authenticated;
+grant select, insert, delete on public.game_scores to authenticated;
+grant insert on public.game_scores, public.paper_reads, public.research_access_requests to anon;
+grant select, insert on public.paper_reads to authenticated;
+grant select, insert, update, delete on public.research_access_requests to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;

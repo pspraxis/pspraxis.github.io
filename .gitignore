@@ -52,3 +52,4 @@ _archive/
 /iron-man_mark_85__rigged.glb
 /xaa
 *.tmp.mp4
+*-private.json

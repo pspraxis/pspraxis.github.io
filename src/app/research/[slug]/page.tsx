@@ -13,12 +13,12 @@ const PAGES: Record<string, React.ComponentType<{ meta: Parameters<typeof RcaPap
 };
 
 function find(slug: string) {
-  return getAllResearch().find((p) => p.meta.slug === slug && p.meta.detailPage && PAGES[slug]);
+  return getAllResearch().find((p) => p.meta.slug === slug && p.meta.detailPage && (PAGES[slug] || p.meta.restricted));
 }
 
 export function generateStaticParams() {
   return getAllResearch()
-    .filter((p) => p.meta.detailPage && PAGES[p.meta.slug])
+    .filter((p) => p.meta.detailPage && (PAGES[p.meta.slug] || p.meta.restricted))
     .map((p) => ({ slug: p.meta.slug }));
 }
 
@@ -37,13 +37,8 @@ export default async function ResearchPaperPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const p = find(slug);
   if (!p) notFound();
+  // Papers under review: the page itself is private and comes from Supabase.
+  if (p.meta.restricted) return <AccessGate slug={slug} title={p.meta.title} />;
   const Page = PAGES[slug];
-  if (p.meta.restricted) {
-    return (
-      <AccessGate slug={slug} title={p.meta.title}>
-        <Page meta={p.meta} />
-      </AccessGate>
-    );
-  }
   return <Page meta={p.meta} />;
 }

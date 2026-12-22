@@ -16,9 +16,10 @@ import { PROFILE } from "@/lib/profile";
  * request notification goes through Formspree and the approval email opens as
  * a prefilled Gmail draft for one-click sending.
  *
- * The site is a static export, so this is a soft lock: it keeps the page away
- * from casual visitors and records who asked, but the page's code still ships
- * with the site.
+ * The site and its repository are public, so the page itself is never part of
+ * them: it lives in the private Supabase table `restricted_files` (see
+ * supabase/optimus-02.sql), and the database hands out each file only after it
+ * has checked the token. Piyush uploads the page once, on /admin.
  */
 
 export const REQUEST_DESIGNATIONS = [
@@ -131,19 +132,35 @@ export async function submitRequest(r: AccessRequest): Promise<{ stored: boolean
   return { stored, notified };
 }
 
-/** True when this browser holds a valid access token for the paper. */
-export async function checkAccess(slug: string): Promise<boolean> {
+export interface OpenPaper {
+  token: string;
+  files: string[];
+}
+
+/**
+ * Asks the database which files of a paper this visitor may read. Returns null
+ * without a valid token (the signed-in admin needs none); `files` is empty when
+ * access is fine but the page has not been uploaded yet.
+ */
+export async function openPaper(slug: string): Promise<OpenPaper | null> {
   let token = "";
   try {
     const url = new URL(window.location.href);
     token = url.searchParams.get("access") || localStorage.getItem(`research-access-${slug}`) || "";
   } catch {}
-  if (!token) return false;
   const sb = getSupabaseClient();
-  if (!sb) return false;
-  const { data, error } = await sb.rpc("check_research_access", { p_slug: slug, p_token: token });
-  if (error || data !== true) return false;
-  try {
+  if (!sb) return null;
+  await sb.auth.getSession(); // restores the admin's sign-in before asking
+  const { data: allowed, error } = await sb.rpc("can_read_restricted", { p_slug: slug, p_token: token });
+  if (error) throw new Error(error.message);
+  if (allowed !== true) {
+    try {
+      localStorage.removeItem(`research-access-${slug}`);
+    } catch {}
+    return null;
+  }
+  const { data } = await sb.rpc("list_restricted_files", { p_slug: slug, p_token: token });
+  if (token) try {
     localStorage.setItem(`research-access-${slug}`, token);
     const url = new URL(window.location.href);
     if (url.searchParams.has("access")) {
@@ -151,7 +168,37 @@ export async function checkAccess(slug: string): Promise<boolean> {
       window.history.replaceState(null, "", url.toString());
     }
   } catch {}
-  return true;
+  return { token, files: ((data ?? []) as { path: string }[]).map((f) => f.path) };
+}
+
+export async function readPaperFile(slug: string, token: string, path: string): Promise<string | null> {
+  const sb = getSupabaseClient();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc("get_restricted_file", { p_slug: slug, p_token: token, p_path: path });
+  return error ? null : (data as string | null);
+}
+
+/** Admin: store a private page pack (the .json file made for the paper). */
+export async function uploadPaperPack(file: File, onStep: (done: number, total: number) => void): Promise<string> {
+  const sb = getSupabaseClient();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const pack = JSON.parse(await file.text()) as { kind?: string; slug?: string; files?: Record<string, string> };
+  if (pack.kind !== "restricted-paper" || !pack.slug || !pack.files?.["page.html"]) throw new Error("This is not a private paper file.");
+  const slug = pack.slug;
+  const names = Object.keys(pack.files);
+  for (let i = 0; i < names.length; i++) {
+    const { error } = await sb
+      .from("restricted_files")
+      .upsert({ slug, path: names[i], body: pack.files[names[i]], updated_at: new Date().toISOString() }, { onConflict: "slug,path" });
+    if (error) throw new Error(`${names[i]}: ${error.message}`);
+    onStep(i + 1, names.length);
+  }
+  // Drop files that an older version of the page had and this one does not.
+  const { data } = await sb.from("restricted_files").select("path").eq("slug", slug);
+  for (const row of (data ?? []) as { path: string }[]) {
+    if (!pack.files[row.path]) await sb.from("restricted_files").delete().eq("slug", slug).eq("path", row.path);
+  }
+  return slug;
 }
 
 export function hasLocalGrant(slug: string) {

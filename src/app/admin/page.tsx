@@ -2,9 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Shield, Trash2, Check, Archive } from "lucide-react";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { approve, reject, emailAutoGrant, type AccessRow } from "@/components/research/optimus/access";
+import { approve, reject, emailAutoGrant, uploadPaperPack, type AccessRow } from "@/components/research/optimus/access";
 import {
   getSupabaseClient,
   type CommentRecord,
@@ -26,6 +27,8 @@ export default function AdminPage() {
   const [reads, setReads] = useState<PaperRead[]>([]);
   const [requests, setRequests] = useState<AccessRow[]>([]);
   const [note, setNote] = useState("");
+  const [packNote, setPackNote] = useState("");
+  const [signIn, setSignIn] = useState(false);
 
   const loadAll = useCallback(async () => {
     const supabase = getSupabaseClient();
@@ -79,6 +82,19 @@ export default function AdminPage() {
     await loadAll();
   };
 
+  const uploadPack = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const slug = await uploadPaperPack(file, (done, total) => setPackNote(`Uploading ${done} of ${total}… keep this tab open.`));
+      setPackNote(`Done. The private page is ready: /research/${slug}/`);
+    } catch (err) {
+      setPackNote(`Upload stopped: ${err instanceof Error ? err.message : "unknown error"}`);
+    }
+    input.value = "";
+  };
+
   const deleteComment = async (id: string) => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
@@ -120,6 +136,12 @@ export default function AdminPage() {
             Sign in with your configured admin email (
             <code>NEXT_PUBLIC_ADMIN_EMAIL</code>) to access moderation controls.
           </span>
+          {!user && (
+            <button type="button" onClick={() => setSignIn(true)} className="btn btn-solid ml-auto shrink-0">
+              Sign in
+            </button>
+          )}
+          <AuthModal open={signIn} onClose={() => setSignIn(false)} />
         </div>
       ) : (
         <div className="space-y-10">
@@ -176,6 +198,16 @@ export default function AdminPage() {
               ))}
               {requests.length === 0 && <p className="text-xs text-dust">No access requests yet.</p>}
             </div>
+          </section>
+
+          {/* The private page of a paper under review */}
+          <section className="plate p-6">
+            <h2 className="mb-1 font-display text-xl text-bone">Private paper page</h2>
+            <p className="mb-4 font-mono-tech text-[11px] text-dust">
+              Choose the private .json file of a paper under review. Only approved readers can open it.
+            </p>
+            <input type="file" accept=".json,application/json" onChange={uploadPack} aria-label="Private paper file" className="text-sm text-sand" />
+            {packNote && <p className="mt-3 text-sm text-gold">{packNote}</p>}
           </section>
 
           {/* Who opened a paper (CANVAS Lab "Easy access to the paper") */}

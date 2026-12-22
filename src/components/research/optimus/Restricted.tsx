@@ -4,11 +4,11 @@ import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { REQUEST_DESIGNATIONS, checkAccess, hasLocalGrant, submitRequest } from "./access";
+import { REQUEST_DESIGNATIONS, hasLocalGrant, submitRequest, openPaper, type OpenPaper } from "./access";
+import { PrivatePaper } from "./PrivatePaper";
 import { GOLD, MONO, duoText, goldButton, goldText, metalCard, silverButton, silverText, softPill } from "./theme";
 
 const noop = () => () => {};
-const DEV = process.env.NODE_ENV === "development";
 
 function Lock({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -35,7 +35,7 @@ export function RequestForm({ slug, title, onDone }: { slug: string; title: stri
     if (f.organisation.trim().length < 2) return setErr("Please write your organisation.");
     setErr("");
     setState("sending");
-    await submitRequest({
+    const sent = await submitRequest({
       slug,
       title,
       name: f.name.trim().slice(0, 80),
@@ -44,6 +44,10 @@ export function RequestForm({ slug, title, onDone }: { slug: string; title: stri
       organisation: f.organisation.trim().slice(0, 120),
       purpose: f.purpose.trim().slice(0, 600),
     });
+    if (!sent.stored && !sent.notified) {
+      setState("form");
+      return setErr("The request could not be sent. Please try again in a minute, or write to Piyush by email.");
+    }
     setState("sent");
     onDone?.();
   };
@@ -209,7 +213,7 @@ export function RestrictedLink({ slug, title, href, className, children }: { slu
         href={href}
         className={className}
         onClick={(e) => {
-          if (DEV || hasLocalGrant(slug)) return;
+          if (hasLocalGrant(slug)) return;
           e.preventDefault();
           setOpen(true);
         }}
@@ -231,41 +235,31 @@ export function RestrictedBadge() {
 }
 
 /**
- * Detail-page gate: shows the page only to readers whose access link checks
- * out (or in `next dev`, so Piyush can preview it). Everyone else gets the
- * restricted screen with the request form.
+ * Detail page of a paper under review. The page is not part of this site: once
+ * the database accepts the visitor's token it is fetched and shown in a sealed
+ * frame. Everyone else gets the restricted screen with the request form.
  */
-export function AccessGate({ slug, title, children }: { slug: string; title: string; children: React.ReactNode }) {
-  const [state, setState] = useState<"checking" | "open" | "locked">(DEV ? "open" : "checking");
+export function AccessGate({ slug, title }: { slug: string; title: string }) {
+  const [state, setState] = useState<"checking" | "locked" | "missing" | "error" | OpenPaper>("checking");
 
   useEffect(() => {
-    if (DEV) return;
     let alive = true;
-    checkAccess(slug).then((ok) => alive && setState(ok ? "open" : "locked"));
+    openPaper(slug)
+      .then((p) => alive && setState(!p ? "locked" : p.files.includes("page.html") ? p : "missing"))
+      .catch(() => alive && setState("error"));
     return () => {
       alive = false;
     };
   }, [slug]);
 
-  if (state === "open") {
-    return (
-      <>
-        {DEV && (
-          <div className="fixed bottom-4 left-1/2 z-[80] -translate-x-1/2 rounded-full px-4 py-2 text-[10.5px] tracking-[0.18em] uppercase" style={{ ...MONO, ...softPill, color: GOLD }}>
-            Dev preview · the access gate is skipped on localhost
-          </div>
-        )}
-        {children}
-      </>
-    );
-  }
+  if (typeof state === "object") return <PrivatePaper slug={slug} title={title} paper={state} />;
 
   return (
     <div className="relative flex min-h-[100svh] items-center justify-center px-4 pt-28 pb-16" style={{ background: "#050506" }}>
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(50% 40% at 50% 20%, rgba(227,176,98,0.12), transparent 70%)" }} />
-      {state === "checking" ? (
-        <p className="text-[11px] tracking-[0.3em] uppercase" style={{ ...MONO, ...goldText }}>
-          Checking access…
+      {state !== "locked" ? (
+        <p className="max-w-md text-center text-[11px] leading-relaxed tracking-[0.3em] uppercase" style={{ ...MONO, ...goldText }}>
+          {state === "checking" ? "Checking access…" : state === "missing" ? "Your access is fine. The page is being prepared, please come back soon." : "Could not check your access. Please reload in a minute."}
         </p>
       ) : (
         <div className="relative w-full max-w-[680px] rounded-[30px] p-7 sm:p-10" style={metalCard("rgba(10,10,12,0.92)")}>
