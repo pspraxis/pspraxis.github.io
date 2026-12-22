@@ -99,9 +99,9 @@ create policy "Users can update their own ratings"
   with check (auth.uid() = user_id);
 
 -- CONTRIBUTIONS POLICIES
-create policy "Accepted contributions are public; pending visible to author or admin"
+create policy "Contributions are visible to their author and the admin"
   on public.contributions for select
-  using (status = 'accepted' or auth.uid() = user_id or public.is_admin());
+  using (auth.uid() = user_id or public.is_admin());
 
 create policy "Authenticated users can submit contributions"
   on public.contributions for insert

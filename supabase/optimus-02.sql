@@ -80,3 +80,10 @@ grant insert on public.game_scores, public.paper_reads, public.research_access_r
 grant select, insert on public.paper_reads to authenticated;
 grant select, insert, update, delete on public.research_access_requests to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- Proposals hold the sender's email address, so only the sender and the admin can read them.
+drop policy if exists "Accepted contributions are public; pending visible to author or admin" on public.contributions;
+drop policy if exists "Contributions are visible to their author and the admin" on public.contributions;
+create policy "Contributions are visible to their author and the admin"
+  on public.contributions for select
+  using (auth.uid() = user_id or public.is_admin());

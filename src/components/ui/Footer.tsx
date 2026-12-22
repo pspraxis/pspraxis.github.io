@@ -64,6 +64,7 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-3 font-mono-tech text-[10.5px] tracking-[0.14em] text-dust uppercase sm:flex-row sm:items-center sm:justify-between">
           <span>© {year} Piyush Singh · ECE, IIITDM Kurnool</span>
           <span className="flex items-center gap-2.5">
+            <Link href="/privacy" className="link-underline hover:text-bone">Privacy</Link>
             <span>Silicon · Signals · Spacetime</span>
             <FooterAuthDot />
           </span>
