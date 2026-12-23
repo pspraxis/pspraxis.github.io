@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+import { useSceneFrame as useFrame } from "./warm";
 import { PerspectiveCamera } from "@react-three/drei";
 
 /**

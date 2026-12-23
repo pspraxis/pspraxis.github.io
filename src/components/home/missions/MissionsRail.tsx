@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { ProjectMeta } from "@/lib/content";
+import { asset } from "@/lib/asset";
 import { mark } from "@/lib/mark";
 import { useRatingOrder, type RatingScore } from "@/lib/ratingOrder";
 import { useGraphics } from "@/components/providers/GraphicsProvider";
@@ -38,7 +39,9 @@ const SHOWN = 7;
  * numbers never change). A copper trace runs down the left edge with a data
  * packet riding it as the scroll progress bar; each card hangs off a via that
  * lights when the packet reaches it. Each card's picture is that mission's
- * own small 3D world, all drawn by one shared canvas.
+ * own small 3D world, all drawn by one shared canvas. The worlds are made
+ * ready several screens early, and a still of each (public/images/missions/
+ * <slug>.webp) stands in until then, so a card is never black.
  */
 export function MissionsRail({ projects, total }: { projects: ProjectMeta[]; total: number }) {
   const { ranked, scores } = useRatingOrder(projects);
@@ -50,12 +53,26 @@ export function MissionsRail({ projects, total }: { projects: ProjectMeta[]; tot
   const use3d = ready && mode === "high" && tier >= 1 && !reducedMotion;
   const sectionRef = useRef<HTMLElement | null>(null);
   const [near, setNear] = useState(false);
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || !use3d) return;
     const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "60% 0px 60% 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    // start preparing the scenes well before the section arrives
+    const early = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setArmed(true);
+        early.disconnect();
+      },
+      { rootMargin: "500% 0px 500% 0px" },
+    );
+    early.observe(el);
+    return () => {
+      io.disconnect();
+      early.disconnect();
+    };
   }, [use3d]);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -136,7 +153,7 @@ export function MissionsRail({ projects, total }: { projects: ProjectMeta[]; tot
 
   return (
     <section ref={sectionRef} aria-label="Missions" className="relative isolate bg-void pt-28 pb-16 sm:pt-40">
-      {use3d && near && <MissionCanvas tier={tier} />}
+      {use3d && armed && <MissionCanvas tier={tier} near={near} />}
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
         <div className="mb-14 flex items-end justify-between gap-6 sm:mb-20">
           <div>
@@ -202,7 +219,7 @@ export function MissionsRail({ projects, total }: { projects: ProjectMeta[]; tot
                 }}
               >
                 {i > 0 && <div className="rail-divider" aria-hidden />}
-                <MissionCard p={p} n={i + 1} score={scores[p.slug]} use3d={use3d} />
+                <MissionCard p={p} n={i + 1} score={scores[p.slug]} use3d={use3d} armed={armed} />
               </li>
             ))}
           </ol>
@@ -229,10 +246,12 @@ export function MissionsRail({ projects, total }: { projects: ProjectMeta[]; tot
   );
 }
 
-function MissionCard({ p, n, score, use3d }: { p: ProjectMeta; n: number; score?: RatingScore; use3d: boolean }) {
+function MissionCard({ p, n, score, use3d, armed }: { p: ProjectMeta; n: number; score?: RatingScore; use3d: boolean; armed: boolean }) {
   const t = trackOf(p.group);
   const ref = useRef<HTMLAnchorElement | null>(null);
   const [live] = useState<Live>(() => ({ mx: 0, my: 0, hover: 0 }));
+  const [playing, setPlaying] = useState(false);
+  const onLive = useCallback(() => setPlaying(true), []);
   const onMove = (e: React.PointerEvent) => {
     const el = ref.current;
     if (!el || e.pointerType !== "mouse") return;
@@ -291,7 +310,13 @@ function MissionCard({ p, n, score, use3d }: { p: ProjectMeta; n: number; score?
         {/* square box: the shared canvas draws a rectangle, the rounded frame on top masks its corners */}
         <div className="relative aspect-[4/3] w-full overflow-hidden">
           {use3d && story ? (
-            <MissionScene slug={p.slug} live={live} unfinished={ongoing || concept} />
+            <>
+              {/* under the shared canvas: always there if the 3D is not */}
+              <Still slug={p.slug} eager={armed} className="-z-10" />
+              {armed && <MissionScene slug={p.slug} live={live} unfinished={ongoing || concept} onLive={onLive} />}
+              {/* over it: fades away once the scene is moving */}
+              <Still slug={p.slug} eager={armed} className={`transition-opacity duration-700 ${playing ? "opacity-0" : "opacity-100"}`} />
+            </>
           ) : (
             <DieArt seed={p.slug} color={t.color} label={mk} />
           )}
@@ -324,6 +349,22 @@ function MissionCard({ p, n, score, use3d }: { p: ProjectMeta; n: number; score?
         {story && <p className="mt-3 text-[13.5px] leading-relaxed text-sand sm:hidden">{story.line}</p>}
       </div>
     </Link>
+  );
+}
+
+/** A still frame of a mission's 3D scene. */
+function Still({ slug, eager, className }: { slug: string; eager: boolean; className: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export, already sized
+    <img
+      src={asset(`/images/missions/${slug}.webp`)}
+      alt=""
+      aria-hidden
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      onError={(e) => (e.currentTarget.style.display = "none")}
+      className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${className}`}
+    />
   );
 }
 
