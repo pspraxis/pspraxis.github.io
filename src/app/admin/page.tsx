@@ -55,6 +55,8 @@ export default function AdminPage() {
         .order("created_at", { ascending: false })
         .limit(200),
     ]);
+    const { data: admin } = await supabase.rpc("is_admin");
+    if (admin !== true) setNote("The database does not see you as admin. Sign out, then sign in with Continue with Google.");
     if (aData) setRequests(aData as AccessRow[]);
     if (rData) setReads(rData as PaperRead[]);
     if (cData) setComments(cData as CommentRecord[]);
@@ -75,7 +77,7 @@ export default function AdminPage() {
       if (!r.ok) setNote("Could not approve: check that you are signed in as admin.");
       else if (r.sent) setNote(`Approved ${row.name}: the access email was sent to ${row.email}.`);
       else {
-        setNote(`Approved ${row.name}. A Gmail draft with the access link opened in a new tab: press Send.`);
+        setNote(`Approved ${row.name}. ${row.email} can now open the page. A Gmail draft telling them opened in a new tab: press Send.`);
         if (r.draft) window.open(r.draft, "_blank", "noopener");
       }
     }
@@ -133,7 +135,7 @@ export default function AdminPage() {
         <div className="plate flex items-center gap-3 p-6 text-sm text-sand">
           <Shield className="h-5 w-5 text-amber" />
           <span>
-            Sign in with your configured admin email (
+            Choose Continue with Google and use your admin email (
             <code>NEXT_PUBLIC_ADMIN_EMAIL</code>) to access moderation controls.
           </span>
           {!user && (
@@ -153,7 +155,7 @@ export default function AdminPage() {
             <p className="mb-4 font-mono-tech text-[11px] text-dust">
               {emailAutoGrant
                 ? "Approve sends the access email automatically (EmailJS)."
-                : "Approve opens a ready Gmail draft with the access link; press Send."}
+                : "Approve opens the page to that Google address only, and opens a ready Gmail draft; press Send."}
             </p>
             {note && <p className="mb-4 text-sm text-gold">{note}</p>}
             <div className="space-y-3">
@@ -181,7 +183,7 @@ export default function AdminPage() {
                       className="inline-flex items-center gap-1 bg-gold/20 px-3 py-1.5 text-xs text-gold hover:bg-gold/30"
                     >
                       <Check className="h-3.5 w-3.5" />
-                      {r.status === "approved" ? "Resend link" : "Approve"}
+                      {r.status === "approved" ? "Email again" : "Approve"}
                     </button>
                     {r.status !== "rejected" && (
                       <button

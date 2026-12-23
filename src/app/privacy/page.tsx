@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 const COLLECTED: [string, string][] = [
   [
     "Signing in",
-    "With Google, the site receives your name, email address and profile picture. With email, it receives the name and email you type; your password is handled by Supabase and I never see it. Signing in is only needed to comment, rate or send a proposal.",
+    "With Google, the site receives your name, email address and profile picture. With email, it receives the name and email you type; your password is handled by Supabase and I never see it. Signing in is only needed to comment, rate, send a proposal or open a paper under review.",
   ],
   ["Comments", "Your comment is public, with your name, your profile picture if you have one, and the date. Your email address is not shown."],
   ["Ratings", "Your star rating is stored against your account. The site shows only the average and the count."],
   ["Proposals", "A “Join the Mission” proposal stores your name, email and text, for me to read."],
-  ["Paper access requests", "Your name, email, designation, organisation and reason, used only to decide on the request and send you a link."],
+  ["Paper access requests", "Your name, email, designation, organisation and reason, used only to decide on the request and write back to you. When you open the paper, the email of your Google sign-in is compared with the approved one."],
   ["Opening a paper", "The name and designation you enter before reading, so I know who the work reaches."],
   ["Contact form", "Your name, email and message, so I can reply."],
   ["Packet Run", "The name you enter and your score appear on the public leaderboard."],
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
       <section className="mt-16 space-y-4 text-[16px] leading-relaxed text-sand">
         <h2 className="font-display text-[26px] text-bone">In your browser</h2>
         <p>
-          Your browser remembers your sign-in, graphics setting, game name and scores, and the details and access links you used for papers. Clearing this
+          Your browser remembers your sign-in, graphics setting, game name and scores, and the details you gave for papers. Clearing this
           site&apos;s data in your browser removes them.
         </p>
         <h2 className="font-display pt-8 text-[26px] text-bone">Removing your data</h2>

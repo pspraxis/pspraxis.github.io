@@ -9,8 +9,8 @@ import { PROFILE } from "@/lib/profile";
  * Flow: a visitor asks for access (name, email, designation, organisation,
  * reason) → the request is stored in Supabase `research_access_requests` and
  * Piyush gets an email → he approves it on /admin → the requester gets an
- * email with a personal access link (/research/<slug>/?access=<token>) → the
- * page checks the token with the `check_research_access` function.
+ * email that says the page is open → they sign in with Google, and the database
+ * compares that verified address with the approved one.
  *
  * Email goes through EmailJS when its keys are set (fully automatic), else the
  * request notification goes through Formspree and the approval email opens as
@@ -19,7 +19,7 @@ import { PROFILE } from "@/lib/profile";
  * The site and its repository are public, so the page itself is never part of
  * them: it lives in the private Supabase table `restricted_files` (see
  * supabase/optimus-02.sql), and the database hands out each file only after it
- * has checked the token. Piyush uploads the page once, on /admin.
+ * has checked who is signed in. Piyush uploads the page once, on /admin.
  */
 
 export const REQUEST_DESIGNATIONS = [
@@ -53,7 +53,6 @@ export interface AccessRow {
   organisation: string;
   purpose: string | null;
   status: "pending" | "approved" | "rejected";
-  token: string | null;
   created_at: string;
   decided_at: string | null;
 }
@@ -81,9 +80,9 @@ async function emailjs(template: string, params: Record<string, string>) {
   if (!res.ok) throw new Error(`EmailJS ${res.status}`);
 }
 
-export function accessLink(slug: string, token: string) {
+function paperLink(slug: string) {
   const origin = SITE || (typeof window !== "undefined" ? window.location.origin + BASE : "");
-  return `${origin}/research/${slug}/?access=${encodeURIComponent(token)}`;
+  return `${origin}/research/${slug}/`;
 }
 
 /** Store the request and tell Piyush. Returns where it went. */
@@ -132,49 +131,26 @@ export async function submitRequest(r: AccessRequest): Promise<{ stored: boolean
   return { stored, notified };
 }
 
-export interface OpenPaper {
-  token: string;
-  files: string[];
-}
-
 /**
- * Asks the database which files of a paper this visitor may read. Returns null
- * without a valid token (the signed-in admin needs none); `files` is empty when
- * access is fine but the page has not been uploaded yet.
+ * Asks the database which files of a paper the signed-in visitor may read.
+ * Returns null without access; the list is empty when access is fine but the
+ * page has not been uploaded yet.
  */
-export async function openPaper(slug: string): Promise<OpenPaper | null> {
-  let token = "";
-  try {
-    const url = new URL(window.location.href);
-    token = url.searchParams.get("access") || localStorage.getItem(`research-access-${slug}`) || "";
-  } catch {}
+export async function openPaper(slug: string): Promise<string[] | null> {
   const sb = getSupabaseClient();
   if (!sb) return null;
-  await sb.auth.getSession(); // restores the admin's sign-in before asking
-  const { data: allowed, error } = await sb.rpc("can_read_restricted", { p_slug: slug, p_token: token });
+  const { data: allowed, error } = await sb.rpc("can_read_restricted", { p_slug: slug });
   if (error) throw new Error(error.message);
-  if (allowed !== true) {
-    try {
-      localStorage.removeItem(`research-access-${slug}`);
-    } catch {}
-    return null;
-  }
-  const { data } = await sb.rpc("list_restricted_files", { p_slug: slug, p_token: token });
-  if (token) try {
-    localStorage.setItem(`research-access-${slug}`, token);
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("access")) {
-      url.searchParams.delete("access");
-      window.history.replaceState(null, "", url.toString());
-    }
-  } catch {}
-  return { token, files: ((data ?? []) as { path: string }[]).map((f) => f.path) };
+  if (allowed !== true) return null;
+  const { data, error: listError } = await sb.rpc("list_restricted_files", { p_slug: slug });
+  if (listError) throw new Error(listError.message);
+  return ((data ?? []) as { path: string }[]).map((f) => f.path);
 }
 
-export async function readPaperFile(slug: string, token: string, path: string): Promise<string | null> {
+export async function readPaperFile(slug: string, path: string): Promise<string | null> {
   const sb = getSupabaseClient();
   if (!sb) return null;
-  const { data, error } = await sb.rpc("get_restricted_file", { p_slug: slug, p_token: token, p_path: path });
+  const { data, error } = await sb.rpc("get_restricted_file", { p_slug: slug, p_path: path });
   return error ? null : (data as string | null);
 }
 
@@ -201,34 +177,19 @@ export async function uploadPaperPack(file: File, onStep: (done: number, total: 
   return slug;
 }
 
-export function hasLocalGrant(slug: string) {
-  try {
-    return Boolean(localStorage.getItem(`research-access-${slug}`));
-  } catch {
-    return false;
-  }
-}
-
-function newToken() {
-  const a = new Uint8Array(18);
-  crypto.getRandomValues(a);
-  return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 /** Admin: approve a request. Emails the requester (EmailJS) or returns a Gmail draft link. */
 export async function approve(row: AccessRow): Promise<{ ok: boolean; sent: boolean; draft?: string }> {
   const sb = getSupabaseClient();
   if (!sb) return { ok: false, sent: false };
-  const token = row.token || newToken();
   const { error } = await sb
     .from("research_access_requests")
-    .update({ status: "approved", token, decided_at: new Date().toISOString() })
+    .update({ status: "approved", decided_at: new Date().toISOString() })
     .eq("id", row.id);
   if (error) return { ok: false, sent: false };
-  const link = accessLink(row.slug, token);
+  const link = paperLink(row.slug);
   const title = row.title || row.slug;
   const subject = `Access granted: ${title}`;
-  const body = `Hi ${row.name},\n\nThanks for your interest. You now have access to the full page of my paper "${title}", which is under review:\n\n${link}\n\nThe link is personal, please don't share it.\n\nBest,\nPiyush Singh`;
+  const body = `Hi ${row.name},\n\nThanks for your interest. You now have access to the full page of my paper "${title}", which is under review:\n\n${link}\n\nOpen it and choose "Continue with Google", using this address: ${row.email}. The page opens only for this address.\n\nBest,\nPiyush Singh`;
   if (emailAutoGrant) {
     try {
       await emailjs(EMAILJS.grant, { to_email: row.email, to_name: row.name, paper: title, link, message: body });

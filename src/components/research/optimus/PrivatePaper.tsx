@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { readPaperFile, type OpenPaper } from "./access";
+import { readPaperFile } from "./access";
 import { MONO, goldText } from "./theme";
 
 /**
@@ -10,14 +10,14 @@ import { MONO, goldText } from "./theme";
  * header. The page opens first; its figures follow one by one. The frame has no
  * access to this site's storage or sign-in.
  */
-export function PrivatePaper({ slug, title, paper }: { slug: string; title: string; paper: OpenPaper }) {
+export function PrivatePaper({ slug, title, files }: { slug: string; title: string; files: string[] }) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    readPaperFile(slug, paper.token, "page.html").then((body) => {
+    readPaperFile(slug, "page.html").then((body) => {
       if (!alive) return;
       if (body) setHtml(body);
       else setFailed(true);
@@ -28,7 +28,7 @@ export function PrivatePaper({ slug, title, paper }: { slug: string; title: stri
       alive = false;
       document.body.style.overflow = prev;
     };
-  }, [slug, paper.token]);
+  }, [slug]);
 
   useEffect(() => {
     let alive = true;
@@ -37,10 +37,10 @@ export function PrivatePaper({ slug, title, paper }: { slug: string; title: stri
       const win = frame.current?.contentWindow;
       if (!win || e.source !== win || e.data !== "paper-ready" || started) return;
       started = true;
-      const queue = paper.files.filter((f) => f !== "page.html");
+      const queue = files.filter((f) => f !== "page.html");
       const next = async () => {
         for (let path = queue.shift(); path && alive; path = queue.shift()) {
-          const body = await readPaperFile(slug, paper.token, path);
+          const body = await readPaperFile(slug, path);
           // The sealed frame has no origin to name; it only ever holds this page.
           if (body && alive) win.postMessage({ path, body }, "*");
         }
@@ -52,7 +52,7 @@ export function PrivatePaper({ slug, title, paper }: { slug: string; title: stri
       alive = false;
       window.removeEventListener("message", onReady);
     };
-  }, [slug, paper]);
+  }, [slug, files]);
 
   return createPortal(
     <div className="fixed inset-0 z-30 flex items-center justify-center" style={{ background: "#050506" }} data-lenis-prevent>

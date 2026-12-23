@@ -1,13 +1,44 @@
 -- ============================================================
 -- PRIVATE PAPER PAGES (Optimus-02 and later papers under review)
--- Run once, after schema.sql. Safe to run again.
+-- Run after schema.sql. Safe to run again.
 --
 -- The page and its figures live in this table, never in the website or its
 -- public repository. Visitors cannot read the table: they get one file at a
--- time from get_restricted_file(), which first checks their access token
--- against an approved request for the same paper. Rejecting a request on
--- /admin shuts its link at once.
+-- time from get_restricted_file(), which first checks that they are signed in
+-- with Google and that this address was approved on /admin for the same paper.
+-- Rejecting the request there closes the page for them at once.
 -- ============================================================
+-- The verified Gmail / Google address of the visitor, or null. Only a session that
+-- was opened with "Continue with Google" counts: anyone can type somebody else's
+-- address into an email + password account, so those never get past this.
+create or replace function public.google_email()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select lower(i.identity_data ->> 'email')
+  from auth.identities i
+  where i.user_id = auth.uid()
+    and i.provider = 'google'
+    and i.identity_data ->> 'email_verified' = 'true'
+    and coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method": "oauth"}]'::jsonb
+  order by i.last_sign_in_at desc nulls last
+  limit 1;
+$$;
+
+-- Helper: the site owner's email. Whoever signs in to Google with it is the admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce(public.google_email(), '') = 'singhpiyush8414@gmail.com';
+$$;
+
+grant execute on function public.google_email() to anon, authenticated;
+
 create table if not exists public.restricted_files (
   slug text not null check (char_length(slug) between 1 and 120),
   path text not null check (char_length(path) between 1 and 200),
@@ -25,18 +56,32 @@ create policy "Only admin can manage private paper files"
   using (public.is_admin())
   with check (public.is_admin());
 
--- True for the admin, or for a token that belongs to an approved request.
-create or replace function public.can_read_restricted(p_slug text, p_token text)
+-- The earlier version used personal links; close them.
+drop function if exists public.get_restricted_file(text, text, text);
+drop function if exists public.list_restricted_files(text, text);
+drop function if exists public.can_read_restricted(text, text);
+drop function if exists public.check_research_access(text, text);
+
+-- True for the admin, or when the latest decision for this Google address is "approved".
+create or replace function public.can_read_restricted(p_slug text)
 returns boolean
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select public.is_admin() or public.check_research_access(p_slug, p_token);
+  select public.is_admin() or coalesce((
+    select r.status = 'approved'
+    from public.research_access_requests r
+    where r.slug = p_slug
+      and lower(trim(r.email)) = public.google_email()
+      and r.decided_at is not null
+    order by r.decided_at desc
+    limit 1
+  ), false);
 $$;
 
-create or replace function public.list_restricted_files(p_slug text, p_token text)
+create or replace function public.list_restricted_files(p_slug text)
 returns table (path text)
 language sql
 stable
@@ -44,11 +89,11 @@ security definer
 set search_path = public
 as $$
   select f.path from public.restricted_files f
-  where f.slug = p_slug and public.can_read_restricted(p_slug, p_token)
+  where f.slug = p_slug and public.can_read_restricted(p_slug)
   order by f.path;
 $$;
 
-create or replace function public.get_restricted_file(p_slug text, p_token text, p_path text)
+create or replace function public.get_restricted_file(p_slug text, p_path text)
 returns text
 language sql
 stable
@@ -56,14 +101,14 @@ security definer
 set search_path = public
 as $$
   select f.body from public.restricted_files f
-  where f.slug = p_slug and f.path = p_path and public.can_read_restricted(p_slug, p_token);
+  where f.slug = p_slug and f.path = p_path and public.can_read_restricted(p_slug);
 $$;
 
 revoke all on public.restricted_files from anon;
 grant select, insert, update, delete on public.restricted_files to authenticated;
-grant execute on function public.can_read_restricted(text, text) to anon, authenticated;
-grant execute on function public.list_restricted_files(text, text) to anon, authenticated;
-grant execute on function public.get_restricted_file(text, text, text) to anon, authenticated;
+grant execute on function public.can_read_restricted(text) to anon, authenticated;
+grant execute on function public.list_restricted_files(text) to anon, authenticated;
+grant execute on function public.get_restricted_file(text, text) to anon, authenticated;
 
 -- ============================================================
 -- DATA API GRANTS

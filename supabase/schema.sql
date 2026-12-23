@@ -58,14 +58,36 @@ alter table public.comments enable row level security;
 alter table public.ratings enable row level security;
 alter table public.contributions enable row level security;
 
--- Helper: the site owner's email. Whoever signs in with it is the admin.
+-- The verified Gmail / Google address of the visitor, or null. Only a session that
+-- was opened with "Continue with Google" counts: anyone can type somebody else's
+-- address into an email + password account, so those never get past this.
+create or replace function public.google_email()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select lower(i.identity_data ->> 'email')
+  from auth.identities i
+  where i.user_id = auth.uid()
+    and i.provider = 'google'
+    and i.identity_data ->> 'email_verified' = 'true'
+    and coalesce(auth.jwt() -> 'amr', '[]'::jsonb) @> '[{"method": "oauth"}]'::jsonb
+  order by i.last_sign_in_at desc nulls last
+  limit 1;
+$$;
+
+-- Helper: the site owner's email. Whoever signs in to Google with it is the admin.
 create or replace function public.is_admin()
 returns boolean
 language sql
 stable
 as $$
-  select coalesce(auth.jwt() ->> 'email', '') = 'singhpiyush8414@gmail.com';
+  select coalesce(public.google_email(), '') = 'singhpiyush8414@gmail.com';
 $$;
+
+grant execute on function public.google_email() to anon, authenticated;
 
 -- COMMENTS POLICIES
 create policy "Comments are publicly readable"
@@ -224,21 +246,6 @@ create policy "Only admin can delete access requests"
   on public.research_access_requests for delete
   to authenticated
   using (public.is_admin());
-
-create or replace function public.check_research_access(p_slug text, p_token text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.research_access_requests
-    where slug = p_slug and token = p_token and status = 'approved'
-  );
-$$;
-
-grant execute on function public.check_research_access(text, text) to anon, authenticated;
 
 -- ============================================================
 -- DATA API GRANTS

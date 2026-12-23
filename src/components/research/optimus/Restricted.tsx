@@ -4,7 +4,9 @@ import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { REQUEST_DESIGNATIONS, hasLocalGrant, submitRequest, openPaper, type OpenPaper } from "./access";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { asset } from "@/lib/asset";
+import { REQUEST_DESIGNATIONS, submitRequest, openPaper } from "./access";
 import { PrivatePaper } from "./PrivatePaper";
 import { GOLD, MONO, duoText, goldButton, goldText, metalCard, silverButton, silverText, softPill } from "./theme";
 
@@ -17,6 +19,25 @@ function Lock({ className = "h-5 w-5" }: { className?: string }) {
       <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
       <circle cx="12" cy="15.5" r="1.3" />
     </svg>
+  );
+}
+
+/** Opens Google's sign-in and comes back to the paper page. */
+function GoogleButton({ slug, label = "Continue with Google" }: { slug: string; label?: string }) {
+  const { signInWithGoogle } = useAuth();
+  const [err, setErr] = useState("");
+  return (
+    <>
+      <button
+        type="button"
+        onClick={async () => setErr((await signInWithGoogle(asset(`/research/${slug}/`))).error ?? "")}
+        className="rounded-full px-6 py-3 text-[11.5px] font-semibold tracking-[0.18em] uppercase"
+        style={{ ...MONO, ...goldButton }}
+      >
+        {label}
+      </button>
+      {err && <p className="w-full text-[13px] text-[#F0A08A]">{err}</p>}
+    </>
   );
 }
 
@@ -62,7 +83,7 @@ export function RequestForm({ slug, title, onDone }: { slug: string; title: stri
           Request sent
         </p>
         <p className="mx-auto mt-3 max-w-sm text-[14px] leading-relaxed text-[#9EA4AD]">
-          Piyush will review it. Once approved, an email with your personal access link goes to <span className="text-[#E4E7EC]">{f.email}</span>.
+          Piyush will review it. Once approved, you get an email, and you can open the page by signing in to Google as <span className="text-[#E4E7EC]">{f.email}</span>.
         </p>
       </div>
     );
@@ -80,7 +101,7 @@ export function RequestForm({ slug, title, onDone }: { slug: string; title: stri
           <input className={input} style={ring} value={f.name} onChange={set("name")} maxLength={80} placeholder="e.g. Ananya Rao" autoFocus />
         </label>
         <label>
-          <span className={lab} style={MONO}>Email (Gmail is fine)</span>
+          <span className={lab} style={MONO}>Your Google / Gmail address</span>
           <input className={input} style={ring} value={f.email} onChange={set("email")} type="email" maxLength={120} placeholder="you@gmail.com" />
         </label>
       </div>
@@ -179,14 +200,15 @@ export function RestrictedDialog({ open, onClose, slug, title }: { open: boolean
                   for now.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <button type="button" onClick={() => setStage("form")} className="rounded-full px-6 py-3 text-[11.5px] font-semibold tracking-[0.18em] uppercase" style={{ ...MONO, ...goldButton }}>
+                  <GoogleButton slug={slug} />
+                  <button type="button" onClick={() => setStage("form")} className="rounded-full px-5 py-3 text-[11px] tracking-[0.18em] uppercase" style={{ ...MONO, ...silverButton }}>
                     Get authorisation
                   </button>
                   <button type="button" onClick={onClose} className="rounded-full px-5 py-3 text-[11px] tracking-[0.18em] uppercase" style={{ ...MONO, ...silverButton }}>
                     Not now
                   </button>
                 </div>
-                <p className="mt-5 text-[12px] leading-relaxed text-[#6C727B]">Already approved? Open the access link from your email on this device.</p>
+                <p className="mt-5 text-[12px] leading-relaxed text-[#6C727B]">Already approved? Continue with the Google account that was approved. New here? Get authorisation first.</p>
               </>
             ) : (
               <div className="mt-6">
@@ -203,17 +225,18 @@ export function RestrictedDialog({ open, onClose, slug, title }: { open: boolean
 
 /**
  * Wraps the clickable title/abstract of a restricted entry on the list: opens
- * the page for authorised readers, the restricted pop-up for everyone else.
+ * the page when signed in (it checks the account), else the restricted pop-up.
  */
 export function RestrictedLink({ slug, title, href, className, children }: { slug: string; title: string; href: string; className?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   return (
     <>
       <Link
         href={href}
         className={className}
         onClick={(e) => {
-          if (hasLocalGrant(slug)) return;
+          if (user) return; // the page itself checks the account
           e.preventDefault();
           setOpen(true);
         }}
@@ -236,23 +259,26 @@ export function RestrictedBadge() {
 
 /**
  * Detail page of a paper under review. The page is not part of this site: once
- * the database accepts the visitor's token it is fetched and shown in a sealed
+ * the database accepts the visitor's Google account it is fetched and shown in a sealed
  * frame. Everyone else gets the restricted screen with the request form.
  */
 export function AccessGate({ slug, title }: { slug: string; title: string }) {
-  const [state, setState] = useState<"checking" | "locked" | "missing" | "error" | OpenPaper>("checking");
+  const { user, loading, signOut } = useAuth();
+  const [state, setState] = useState<"checking" | "locked" | "missing" | "error" | string[]>("checking");
+  const userId = user?.id;
 
   useEffect(() => {
+    if (loading) return;
     let alive = true;
     openPaper(slug)
-      .then((p) => alive && setState(!p ? "locked" : p.files.includes("page.html") ? p : "missing"))
+      .then((files) => alive && setState(!files ? "locked" : files.includes("page.html") ? files : "missing"))
       .catch(() => alive && setState("error"));
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, userId, loading]);
 
-  if (typeof state === "object") return <PrivatePaper slug={slug} title={title} paper={state} />;
+  if (typeof state === "object") return <PrivatePaper slug={slug} title={title} files={state} />;
 
   return (
     <div className="relative flex min-h-[100svh] items-center justify-center px-4 pt-28 pb-16" style={{ background: "#050506" }}>
@@ -270,11 +296,23 @@ export function AccessGate({ slug, title }: { slug: string; title: string }) {
             {title}
           </h1>
           <p className="mt-4 text-[14.5px] leading-relaxed text-[#B7BCC4]">
-            This paper is under peer review, so this page is open only to authorised readers. Ask for access below; once Piyush approves it you&apos;ll get an
-            email with your personal link.
+            This paper is under peer review, so this page is open only to authorised readers.
           </p>
-          <p className="mt-2 text-[12.5px]" style={silverText}>
-            Already approved? Open the link from your email.
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <GoogleButton slug={slug} label={user ? "Use another Google account" : undefined} />
+            {user && (
+              <button type="button" onClick={signOut} className="rounded-full px-5 py-3 text-[11px] tracking-[0.18em] uppercase" style={{ ...MONO, ...silverButton }}>
+                Sign out
+              </button>
+            )}
+          </div>
+          <p className="mt-4 text-[13px] leading-relaxed" style={silverText}>
+            {user
+              ? `You are signed in as ${user.email}, which has no access to this page. If a different Google address was approved, switch to it. If you signed in with a password, use Google instead.`
+              : "Already approved? Continue with the Google account that was approved."}
+          </p>
+          <p className="mt-8 text-[14.5px] leading-relaxed text-[#B7BCC4]">
+            No access yet? Ask below with your Google address. Piyush will email you once it is approved.
           </p>
           <div className="mt-8">
             <RequestForm slug={slug} title={title} />

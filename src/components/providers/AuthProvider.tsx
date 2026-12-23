@@ -23,7 +23,8 @@ interface AuthContextValue {
     password: string,
     fullName: string
   ) => Promise<{ error: string | null }>;
-  signInWithGoogle: () => Promise<{ error: string | null }>;
+  /** `returnTo`: page to come back to; the current one when left out. */
+  signInWithGoogle: (returnTo?: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -98,14 +99,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: error ? error.message : null };
   };
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (returnTo?: string) => {
     const supabase = getSupabaseClient();
     if (!supabase) return { error: "Supabase is not configured yet." };
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo:
-          typeof window !== "undefined" ? window.location.href : undefined,
+          typeof window !== "undefined"
+            ? new URL(returnTo ?? window.location.href, window.location.href).href
+            : undefined,
+        // Always let people pick which Google account to use.
+        queryParams: { prompt: "select_account" },
       },
     });
     return { error: error ? error.message : null };
