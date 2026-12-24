@@ -44,7 +44,7 @@ export default function ResearchLabPage() {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
         <SectionHeader
           spaceName="CANVAS Lab"
-          title="Findings optimus"
+          title="Finding optimus"
           subtitle="Computational Architectures, Nano-devices, VLSI, and Analog Systems"
         />
       </div>
