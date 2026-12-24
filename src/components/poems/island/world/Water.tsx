@@ -98,7 +98,9 @@ void main() {
     hit = max(hit, smoothstep(0.0, 1.6, gh - q.y));
   }
   vec3 bank = vec3(0.12, 0.115, 0.1) * (uAmb * 0.75 + uKey * 0.12);
-  vec3 refl = mix(sky, bank, hit);
+  // the banks are snowy, so what the water mirrors is pale, not black
+  bank = mix(bank, vec3(0.5, 0.56, 0.66) * (uAmb * 0.8 + uKey * 0.1), 0.35 + uCover * 1.6);
+  vec3 refl = mix(sky, bank, hit * 0.85);
 
   vec3 body = mix(vec3(0.05, 0.15, 0.15), vec3(0.008, 0.045, 0.06), smoothstep(0.0, 1.2, depth));
   body *= uAmb * 1.25 + uKey * 0.22 * max(uKeyDir.y, 0.0);
@@ -107,6 +109,9 @@ void main() {
   float sp1 = pow(max(dot(r, uKeyDir), 0.0), 420.0);
   float sp2 = pow(max(dot(r, uKeyDir), 0.0), 40.0);
   c += uKey * (sp1 * 9.0 + sp2 * 0.16) * (1.0 - hit * 0.9);
+  // moonlight broken up by the ripples, all along the stream
+  float glitter = smoothstep(0.6, 0.86, b1.z * 0.55 + b2.z * 0.45 + b1.x * 0.16);
+  c += (uKey * 0.2 + uAmb * 0.35) * glitter * (0.25 + 0.75 * fres + 0.35 * sp2);
   // lantern light on the ripples
   for (int i = 0; i < 3; i++) {
     vec3 q = uLamp[i].xyz - vWp;
@@ -119,6 +124,14 @@ void main() {
   float foam = smoothstep(0.55, 0.72, lace + edge * 0.24 + churn * 0.42 - 0.1);
   foam = max(foam * (0.35 + 0.65 * max(edge, churn)), smoothstep(3.0, 0.6, fallD) * step(vWp.y, 3.0) * (0.55 + 0.45 * lace));
   c = mix(c, vec3(0.86, 0.93, 0.97) * (uAmb * 0.85 + uKey * 0.24), clamp(foam, 0.0, 1.0) * 0.85);
+  // a shelf of ice along both banks, cracked where it meets the current
+  float shelf = depth + (texture2D(uNoise, vWp.xz * 0.16).r - 0.5) * 1.1;
+  float ice = smoothstep(0.62, 0.5, shelf) * (1.0 - churn);
+  float crack = smoothstep(0.03, 0.0, abs(texture2D(uNoise, vWp.xz * 0.23 + 0.4).a - 0.55)) * 0.35;
+  float rimIce = smoothstep(0.1, 0.0, abs(shelf - 0.56)) * (1.0 - churn);
+  vec3 iceC = vec3(0.5, 0.63, 0.72) * (0.8 + 0.3 * lace - crack) + 0.22 * rimIce;
+  c = mix(c, iceC * (uAmb * 0.85 + uKey * 0.26) + sky * 0.12, ice * 0.86);
+  foam = max(foam, ice);
   float a = smoothstep(-0.02, 0.16, depth);
   a *= mix(0.72 + 0.28 * smoothstep(0.1, 0.9, depth), 1.0, max(foam, fres));
   gl_FragColor = vec4(applyAir(c, vWp), a);
@@ -216,7 +229,7 @@ void main() {
   float a = smoothstep(1.0, 0.1, r + (n - 0.5) * 0.7) * vA * n;
   vec3 v = normalize(vWp - cameraPosition);
   vec3 c = vec3(0.9, 0.95, 1.0) * (uAmb * 0.95 + uKey * (0.13 + 0.45 * pow(max(dot(v, uKeyDir), 0.0), 4.0)));
-  gl_FragColor = vec4(applyAir(c, vWp), a * 0.42);
+  gl_FragColor = vec4(applyAir(c, vWp), a * 0.6);
   ${AIR_END}
 }`;
 
@@ -239,8 +252,8 @@ function mistGeometry(count: number) {
       from.set([end.x * (1.03 + k * 0.05) + (r() - 0.5) * 4, end.y - 8 - k * 38, end.z * (1.03 + k * 0.05) + (r() - 0.5) * 4, 6 + k * 13], i * 4);
       move.set([(r() - 0.5) * 6 + 3, -5 + r() * 6, (r() - 0.5) * 6], i * 3);
     } else {
-      from.set([FALL.x + (r() - 0.5) * 7.5, 0.4 + r() * 0.8, FALL.z + 3 + r() * 2.2, 2.6 + r() * 4], i * 4);
-      move.set([(r() - 0.5) * 7 + 1.5, 1 + r() * 5, 1.5 + r() * 5], i * 3);
+      from.set([FALL.x + (r() - 0.5) * 7.5, 0.4 + r() * 0.8, FALL.z + 3 + r() * 2.6, 3.4 + r() * 5.6], i * 4);
+      move.set([(r() - 0.5) * 9 + 1.5, 1 + r() * 6, 1.5 + r() * 6], i * 3);
     }
   }
   g.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seed, 4));
@@ -343,7 +356,7 @@ export function Water({ air, tier, lamps, lampOn }: { air: Air; tier: number; la
         { g: spill(1), m: fallMat(1, 40, 5.5, 1), o: 3.1 },
       ],
       mist,
-      mistGeo: mistGeometry(tier >= 2 ? 64 : 28),
+      mistGeo: mistGeometry(tier >= 2 ? 84 : 32),
       spray,
       sprayGeo: sg,
     };

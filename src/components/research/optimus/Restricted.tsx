@@ -10,7 +10,7 @@ import { REQUEST_DESIGNATIONS, submitRequest, openPaper } from "./access";
 import { PrivatePaper } from "./PrivatePaper";
 import { GOLD, MONO, duoText, goldButton, goldText, metalCard, silverButton, silverText, softPill } from "./theme";
 
-const noop = () => () => {};
+const noop = () => () => { };
 
 function Lock({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -98,7 +98,7 @@ export function RequestForm({ slug, title, onDone }: { slug: string; title: stri
       <div className="grid gap-5 sm:grid-cols-2">
         <label>
           <span className={lab} style={MONO}>Full name</span>
-          <input className={input} style={ring} value={f.name} onChange={set("name")} maxLength={80} placeholder="e.g. Ananya Rao" autoFocus />
+          <input className={input} style={ring} value={f.name} onChange={set("name")} maxLength={80} placeholder="e.g. Maany" autoFocus />
         </label>
         <label>
           <span className={lab} style={MONO}>Your Google / Gmail address</span>

@@ -80,10 +80,13 @@ function pineGeometry(seed: number, dense: number) {
   const shade: number[] = []; // x: depth in the crown, y: height
   const idx: number[] = [];
   const whorls = Math.round(23 * dense);
+  // slim, full, ragged and broad trees
+  const girth = [0.95, 1.25, 1.08, 1.42][seed % 4];
+  const ragged = [0.3, 0.22, 0.55, 0.32][seed % 4];
   for (let i = 0; i < whorls; i++) {
     const t = i / whorls;
     const y = 0.95 + t * (TALL - 1.25);
-    const len = (Math.pow(1 - t, 0.82) * 2.75 + 0.28) * (0.82 + r() * 0.3);
+    const len = (Math.pow(1 - t, 0.82) * 2.75 * girth + 0.28) * (1 - ragged / 2 + r() * ragged);
     const n = t > 0.85 ? 5 : t > 0.5 ? 7 : 9;
     const turn = r() * 6.28;
     for (let k = 0; k < n; k++) {
@@ -91,7 +94,7 @@ function pineGeometry(seed: number, dense: number) {
       const l = len * (0.78 + r() * 0.36);
       const pitch = -0.32 + t * 0.95 + (r() - 0.5) * 0.18;
       const roll = (r() - 0.5) * 1.0;
-      const wide = l * 0.4 + 0.12;
+      const wide = l * 0.46 + 0.14;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
       const base = pos.length / 3;
@@ -144,7 +147,7 @@ export function Pines({ air, tier }: { air: Air; tier: number }) {
         float mottle = texture2D(uNoise, vWp.xz * 0.13 + vWp.y * 0.09).r;
         float tree = texture2D(uNoise, floor(vWp.xz * 0.2) * 0.137).r;
         diffuseColor.rgb *= mix(vec3(0.085, 0.115, 0.085), vec3(0.17, 0.185, 0.1), tree) * 1.15 * vShade.x;
-        float load = smoothstep(0.52, 0.72, mottle + (vShade.x - 0.7) * 0.35 + uCover * 1.2 + (gl_FrontFacing ? 0.03 : -0.3));
+        float load = smoothstep(0.4, 0.62, mottle + (vShade.x - 0.7) * 0.35 + uCover * 1.4 + (gl_FrontFacing ? 0.03 : -0.3));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.8, 0.89) * (0.55 + 0.45 * vShade.x), load * 0.9);
       `,
       light: /* glsl */ `
@@ -163,8 +166,8 @@ export function Pines({ air, tier }: { air: Air; tier: number }) {
         airN = normalize(airN - bg * 0.8);
       `,
     });
-    const trunk = new THREE.CylinderGeometry(0.03, 0.25, TALL, tier >= 2 ? 9 : 6, 6);
-    trunk.translate(0, TALL / 2, 0);
+    const trunk = new THREE.CylinderGeometry(0.03, 0.25, TALL * 0.92, tier >= 2 ? 9 : 6, 6);
+    trunk.translate(0, TALL * 0.46, 0);
     const o = new THREE.Object3D();
     const kinds = tier >= 2 ? 4 : 2;
     const crowns = Array.from({ length: kinds }, (_, k) => {

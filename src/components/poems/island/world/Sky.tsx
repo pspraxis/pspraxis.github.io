@@ -39,8 +39,8 @@ void main() {
   vec3 w = d + 0.16 * (vec3(fb(d * 4.0, 5), fb(d * 4.0 + 9.0, 5), fb(d * 4.0 + 21.0, 5)) - 0.5);
   float bulge = exp(-l * l * 2.6);
   float bb = b + (fb(w * 3.0, 4) - 0.5) * 0.07;
-  float disk = exp(-pow(abs(bb) / (0.095 + 0.1 * bulge), 1.5));
-  float wide = exp(-pow(abs(b) / (0.26 + 0.16 * bulge), 1.8));
+  float disk = exp(-pow(abs(bb) / (0.06 + 0.085 * bulge), 1.25));
+  float wide = exp(-pow(abs(b) / (0.2 + 0.12 * bulge), 1.5));
   // star clouds: bright knots and fainter gaps along the band
   float clumps = 0.3 + 1.5 * pow(fb(w * 11.0, 7), 1.7) + 0.9 * smoothstep(0.5, 0.8, fb(w * 5.0 + 5.0, 6));
   // dust: thin threads that branch off a broken central lane
@@ -48,17 +48,19 @@ void main() {
   float r2 = 1.0 - abs(fb(w * 21.0 + 13.0, 7) * 2.0 - 1.0);
   float threads = smoothstep(0.8, 0.98, r1) * 0.75 + smoothstep(0.78, 0.98, r2) * 0.45;
   threads *= exp(-pow(abs(bb) / 0.13, 2.0));
-  float off = bb + 0.01 + (fb(w * 13.0, 6) - 0.5) * 0.11;
-  float rift = exp(-pow(abs(off) / 0.021, 1.6)) * smoothstep(0.38, 0.62, fb(w * 7.0 + 40.0, 6) + bulge * 0.1);
+  float off = bb + 0.01 + (fb(w * 13.0, 6) - 0.5) * 0.17 + (fb(w * 4.0 + 31.0, 4) - 0.5) * 0.12;
+  float rift = exp(-pow(abs(off) / 0.015, 1.3)) * smoothstep(0.44, 0.66, fb(w * 7.0 + 40.0, 6) + bulge * 0.1);
   float murk = smoothstep(0.52, 0.8, fb(w * 15.0 + 60.0, 8)) * exp(-pow(abs(off) / 0.055, 2.0));
-  float dust = clamp(threads * 0.8 + rift * 0.85 + murk * 0.7, 0.0, 1.0);
-  vec3 warm = vec3(1.0, 0.8, 0.62), cool = vec3(0.52, 0.66, 1.0);
-  vec3 c = mix(cool, warm, clamp(bulge * disk * 1.2, 0.0, 1.0)) * disk * clumps * (0.42 + 0.85 * bulge);
+  float dust = clamp(threads * 0.85 + rift * 0.7 + murk * 0.6, 0.0, 1.0);
+  vec3 warm = vec3(1.0, 0.74, 0.5), cool = vec3(0.4, 0.57, 1.0);
+  vec3 c = mix(cool, warm, clamp(bulge * disk * disk * 1.3, 0.0, 1.0)) * disk * clumps * (0.5 + 0.8 * bulge);
   c += mix(cool, vec3(0.72, 0.66, 0.9), bulge) * wide * 0.075;
-  c *= mix(vec3(1.0), vec3(0.16, 0.1, 0.085), dust);
+  c *= mix(vec3(1.0), vec3(0.2, 0.13, 0.12), dust);
   c += vec3(0.2, 0.08, 0.055) * dust * disk * (0.05 + 0.12 * bulge);
   // fine grain of stars too faint to see one by one
   c *= 0.45 + 0.7 * fb(d * 60.0, 3) + 0.55 * pow(fb(d * 170.0, 2), 1.5);
+  float pin = vn(d * 520.0) * vn(d * 310.0 + 7.0);
+  c += mix(cool, vec3(1.0, 0.93, 0.84), 0.6) * pow(pin, 5.0) * 7.0 * (0.03 + disk * (0.4 + clumps) * (1.0 - 0.75 * dust));
   // rose emission clouds, small and close to the plane
   float hii = pow(smoothstep(0.6, 0.84, fb(w * 13.0 + 70.0, 6)), 2.0) * exp(-pow(abs(b) / 0.08, 2.0));
   c += vec3(0.85, 0.2, 0.34) * hii * 0.55;

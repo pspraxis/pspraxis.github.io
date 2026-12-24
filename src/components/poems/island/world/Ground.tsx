@@ -48,9 +48,25 @@ const GROUND_COLOR = /* glsl */ `
 const ROCK_COLOR = /* glsl */ `
   ${ROCK}
   float cap = smoothstep(0.58, 0.8, rockN.y * 0.6 + airN.y * 0.4 + uCover * 0.55 + (r1.r - 0.5) * 0.5);
-  diffuseColor.rgb = mix(rock, vec3(0.8, 0.85, 0.93), cap * smoothstep(-0.6, 0.5, vWp.y));
+  float above = smoothstep(-0.6, 0.5, vWp.y);
+  float wallish = (1.0 - smoothstep(0.35, 0.7, airN.y)) * above;
+  // beds of lighter and darker stone, frost in the cracks, ice where water seeps
+  rock *= mix(1.0, 0.85 + 0.95 * smoothstep(0.35, 0.75, r1.a), wallish);
+  float beds = texture2D(uNoise, vec2((vWp.x + vWp.z) * 0.02, vWp.y * 0.17 + r1.r * 0.25)).r;
+  float frost = smoothstep(0.54, 0.7, beds + (rockN.y - airN.y) * 0.55 + uCover * 0.5);
+  float seep = smoothstep(0.62, 0.78, texture2D(uNoise, vec2((vWp.x + vWp.z * 0.6) * 0.085, vWp.y * 0.012 + 0.2)).r + r2.r * 0.12);
+  float hang = seep * smoothstep(0.25, 0.6, texture2D(uNoise, vec2((vWp.x + vWp.z * 0.6) * 0.6, vWp.y * 0.05)).r + 0.1);
+  rock = mix(rock, vec3(0.66, 0.72, 0.82), frost * 0.7 * wallish);
+  rock = mix(rock, vec3(0.42, 0.58, 0.7) * (0.75 + 0.5 * r2.r), hang * 0.8 * wallish);
+  airRough = mix(0.95, 0.35, hang * wallish);
+  diffuseColor.rgb = mix(rock, vec3(0.8, 0.85, 0.93), cap * above);
   airN = normalize(mix(rockN, airN, cap * 0.5));
-  airRough = 0.95;
+`;
+
+// Light thrown back by the snowy meadow: it shapes the cliff when the moon is behind it.
+const ROCK_LIGHT = /* glsl */ `
+  float back = max(dot(airN, normalize(vec3(-0.35, -0.15, 1.0))), 0.0);
+  outgoingLight += diffuseColor.rgb * (uAmb * 0.95 + uKey * 0.1) * back * back * smoothstep(-6.0, 2.0, vWp.y);
 `;
 
 function groundGeometry(seg: number, rings: number) {
@@ -257,7 +273,7 @@ export function Ground({ air, tier }: { air: Air; tier: number }) {
       head: "varying vec4 vGround;",
       color: GROUND_COLOR,
     });
-    const rockMat = withAir(new THREE.MeshStandardMaterial({ roughness: 1 }), air, { color: ROCK_COLOR });
+    const rockMat = withAir(new THREE.MeshStandardMaterial({ roughness: 1 }), air, { color: ROCK_COLOR, light: ROCK_LIGHT });
     const spots = rockSpots(tier >= 3 ? 420 : tier === 2 ? 320 : 190);
     const r = rng("stones");
     const list = [0, 1, 2, 3].map((k) => {
